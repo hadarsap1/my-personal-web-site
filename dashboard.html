@@ -485,15 +485,17 @@
   var INTERNAL_REF_RE = /localhost|127\.0\.0\.1/i;
   var DATACENTER_ORG_RE = /google llc|microsoft|amazon|aws|hostroyale|level 3|^cloud$|code200|m247|meta platforms|alibaba|web2objects|ahrefs|triple c cloud|constant company|trafficforce|akamai|datacamp|hostpapa|digitalocean|ovh|hetzner|linode|oracle|tencent|contabo|vultr|choopa|leaseweb|scaleway|hostinger|godaddy|fastly|cloudflare|semrush|censys|panq/i;
 
-  function isEngaged(v) {
-    return (v.scroll_depth || 0) > 0 || (v.click_count || 0) > 0 || (v.focused_time_s || 0) >= 5;
+  // Audits such as Lighthouse sit on the page for seconds without scrolling or clicking,
+  // so from a data center only a scroll or a click counts as a person.
+  function isActive(v) {
+    return (v.scroll_depth || 0) > 0 || (v.click_count || 0) > 0;
   }
 
-  // 'internal' = test runs and local copies, 'bot' = data-center traffic that never engaged.
+  // 'internal' = test runs and local copies, 'bot' = data-center traffic that never scrolled or clicked.
   function classifyVisit(v) {
     if (INTERNAL_PAGE_RE.test(v.page_url || '') || INTERNAL_REF_RE.test(v.referrer || '')) return 'internal';
     var dc = DATACENTER_ORG_RE.test(v.org || '') || /scamadviser/i.test(v.utm_medium || '');
-    if (dc && !isEngaged(v)) return 'bot';
+    if (dc && !isActive(v)) return 'bot';
     return 'human';
   }
 
