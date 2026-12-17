@@ -488,9 +488,10 @@ p {
 
 /* Inquiry form intent toggle pills (contact block is dark in both themes) */
 .inquiry-intent {
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  padding: 0.45rem 0.95rem;
+  min-height: 44px;
+  padding: 0.6rem 1.1rem;
   border-radius: 9999px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: #9ca3af;
@@ -829,8 +830,8 @@ html.dark .passport-card::after {
 }
 
 .location-cities {
-  font-size: 0.7rem;
-  color: #9ca3af;
+  font-size: 0.75rem;
+  color: #6b7280;
   margin-top: 0.1rem;
   line-height: 1.4;
 }
@@ -1676,12 +1677,12 @@ html.dark nav a[href="#contact"]:hover {
 
 /* Mobile menu */
 html.dark #mobile-menu {
-  background: rgba(17, 24, 39, 0.85) !important;
+  background: rgba(17, 24, 39, 0.97) !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
 html.dark .mobile-nav-link {
-  color: #9ca3af !important;
+  color: #d1d5db !important;
 }
 
 html.dark .mobile-nav-link:hover {
@@ -1769,7 +1770,7 @@ html.dark .border-\[\#f3f4f6\] { border-color: rgba(255, 255, 255, 0.06) !import
 
 /* Footer */
 html.dark footer { border-top-color: rgba(255, 255, 255, 0.06) !important; }
-html.dark footer p { color: #6b7280; }
+html.dark footer p { color: #9ca3af; }
 
 /* Chips */
 html.dark .chip-default {
@@ -1861,7 +1862,7 @@ html.dark .location-item.active {
 }
 
 html.dark .location-name { color: #d1d5db; }
-html.dark .location-cities { color: #6b7280; }
+html.dark .location-cities { color: #9ca3af; }
 
 html.dark .passport-card::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.1);
@@ -1987,3 +1988,66 @@ html:not(.dark) .hover\:text-\[\#0d9488\]:hover { color: #0f766e; }
 /* Anchor jumps land below the floating nav */
 section[id] { scroll-margin-top: 96px; }
 #inquiry-form { scroll-margin-top: 140px; }
+
+/* ==========================================================================
+   APPLE HIG REVIEW FIXES (Dec 2026)
+   ========================================================================== */
+
+/* Form errors: shown under the field, readable on the dark contact block */
+.inq-error {
+  font-size: 0.8125rem;
+  color: #fbbf24;
+  margin-top: 0.3rem;
+}
+#inquiry-form [aria-invalid="true"] {
+  border-color: #fbbf24;
+}
+
+/* Active state for the nav CTA when the Contact section is on screen */
+#nav-cta[aria-current="location"] {
+  box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.6);
+}
+
+/* Four logos fit on a wide screen: show them once, standing still */
+@media (min-width: 768px) {
+  .logos-strip {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .logos-track {
+    animation: none;
+    width: auto;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 2.5rem;
+  }
+  .logos-track .logo-item[aria-hidden="true"] { display: none; }
+}
+
+/* Reduced motion: no entrance animations, content is visible at once */
+@media (prefers-reduced-motion: reduce) {
+  .js .section-reveal,
+  .fade-in {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .logos-track .logo-item[aria-hidden="true"] { display: none; }
+  .logos-track {
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+
+/* Mobile menu: show which section is on screen */
+.mobile-nav-link[aria-current="location"] {
+  color: #111827;
+  font-weight: 600;
+  background: rgba(229, 231, 235, 0.6);
+}
+html.dark .mobile-nav-link[aria-current="location"] {
+  color: #f9fafb !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
