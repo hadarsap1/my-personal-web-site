@@ -19,6 +19,7 @@ Static portfolio site. No build tools, no bundler. Tailwind CSS via pinned CDN (
 | `privacy-policy.html` | — | Privacy policy (linked from contact) | — |
 | `logos/` | — | SVG/PNG company logos for marquee strip | arpalus, kimberly-clark, nestle, storenext (color + mono variants) |
 | `.github/workflows/deploy.yml` | — | GitHub Pages deploy on push to `master` | — |
+| `.github/lighthouse/budgets.json` | — | Lighthouse budgets, set to the Dec 2026 baseline (~15-20% over worst measured run) to catch regressions | Home page has its own looser entry (`/$`); lower them if the site gets faster |
 | `.github/workflows/health-check.yml` | — | Daily check of the site and Supabase; opens a `health-check` issue on failure | Reads URL/key from `analytics.js` |
 
 ## Images
