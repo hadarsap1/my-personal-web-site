@@ -133,6 +133,7 @@
     .gate-input.error { border-color: #ef4444; animation: shake 0.4s; }
     .gate-submit { margin-top: 0.75rem; width: 100%; padding: 0.75rem; background: var(--color-primary); color: #fff; border: none; border-radius: var(--radius-md); font-size: 0.9rem; font-weight: 500; font-family: inherit; cursor: pointer; transition: background var(--transition-fast); }
     .gate-submit:hover { background: var(--color-primary-hover); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
     @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
 
     /* ===== Loading ===== */
@@ -188,10 +189,11 @@
 <div class="gate-overlay" id="gate">
   <div class="gate-box">
     <h2>Analytics Dashboard</h2>
-    <p>Enter the access code to continue.</p>
+    <p id="gate-msg">Enter your email to get a sign-in link.</p>
     <form id="gate-form">
-      <input type="password" class="gate-input" id="gate-input" placeholder="Access code" autocomplete="off" autofocus>
-      <button type="submit" class="gate-submit">Enter</button>
+      <label for="gate-input" class="sr-only">Email</label>
+      <input type="email" class="gate-input" id="gate-input" placeholder="Email" autocomplete="email" required autofocus>
+      <button type="submit" class="gate-submit">Send link</button>
     </form>
   </div>
 </div>
@@ -400,7 +402,6 @@
   // ── Config ──
   var SUPABASE_URL = 'https://cbkuupjmemimbfuahizn.supabase.co';
   var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNia3V1cGptZW1pbWJmdWFoaXpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE5NTkyNjEsImV4cCI6MjA4NzUzNTI2MX0.q4BDFj5KN25_FmI2yofH9SBDsFcep9GKZ_VL3UMJLb0';
-  var HASH = 'e001dad6f306c7ddb4c0662753355f15214ca8f3cfa19f8c215530c3ac7a3764';
   var COLORS = ['#3b82f6','#22d3ee','#8b5cf6','#f59e0b','#10b981','#ef4444','#ec4899','#6366f1'];
 
   var OWNER_IP_HASHES = ['d382c639337b5bbede9a7d40c3e0ffd5566ab85be483e392eb9d07b6f6b3bf78'];
@@ -412,33 +413,55 @@
   OWNER_IP_HASHES.forEach(function(h) { if (blockedHashes.indexOf(h) === -1) blockedHashes.push(h); });
   var myIpHash = null;
 
-  // ── Password Gate ──
-  async function sha256(text) {
-    var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-    return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
-  }
+  // ── Sign-in gate (Supabase magic link; RLS lets only the owner read) ──
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  if (sessionStorage.getItem('dash_auth') === 'ok') {
+  function openDashboard() {
     document.getElementById('gate').style.display = 'none';
     document.getElementById('dashboard').style.display = 'block';
     loadData();
   }
 
+  var opened = false;
+  async function startGate() {
+    var res = await sb.auth.getSession();
+    if (res.data && res.data.session && !opened) { opened = true; openDashboard(); }
+  }
+  sb.auth.onAuthStateChange(function (event, session) {
+    if (session && !opened) { opened = true; openDashboard(); }
+  });
+  startGate();
+
   document.getElementById('gate-form').addEventListener('submit', async function (e) {
     e.preventDefault();
     var input = document.getElementById('gate-input');
-    var hash = await sha256(input.value);
-    if (hash === HASH) {
-      sessionStorage.setItem('dash_auth', 'ok');
-      document.getElementById('gate').style.display = 'none';
-      document.getElementById('dashboard').style.display = 'block';
-      loadData();
-    } else {
+    var msg = document.getElementById('gate-msg');
+    var r = await sb.auth.signInWithOtp({
+      email: input.value.trim(),
+      options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: false }
+    });
+    if (r.error) {
       input.classList.add('error');
       setTimeout(function () { input.classList.remove('error'); }, 500);
-      input.value = '';
+      msg.textContent = r.error.message;
+    } else {
+      msg.textContent = 'Check your inbox for the sign-in link.';
     }
   });
+
+  // Supabase returns at most 1000 rows per request, so read in pages.
+  async function fetchAllVisits() {
+    var PAGE = 1000, from = 0, all = [];
+    while (true) {
+      var r = await sb.from('visits').select('*')
+        .order('visited_at', { ascending: false })
+        .range(from, from + PAGE - 1);
+      if (r.error) return { error: r.error };
+      all = all.concat(r.data || []);
+      if (!r.data || r.data.length < PAGE) return { data: all };
+      from += PAGE;
+    }
+  }
 
   // ── Load Data ──
   async function loadData() {
@@ -446,9 +469,16 @@
       document.getElementById('dashboard').innerHTML = '<div class="dash-loading">Configure SUPABASE_URL and SUPABASE_KEY in dashboard.html and analytics.js to see data.</div>';
       return;
     }
-    var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    var result = await sb.from('visits').select('*').order('visited_at', { ascending: false }).limit(10000);
-    if (result.error || !result.data) { document.getElementById('dashboard').innerHTML = '<div class="dash-loading">Error loading data.</div>'; return; }
+    var result = await fetchAllVisits();
+    if (result.error || !result.data) {
+      var box = document.createElement('div');
+      box.className = 'dash-loading';
+      box.textContent = 'Error loading data: ' + (result.error ? result.error.message : 'no data');
+      var dash = document.getElementById('dashboard');
+      dash.innerHTML = '';
+      dash.appendChild(box);
+      return;
+    }
     allVisits = result.data;
     detectMyIp();
     applyFilter();

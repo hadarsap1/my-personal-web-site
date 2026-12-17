@@ -132,27 +132,30 @@
   }
 
   // ── REST helpers ─────────────────────────────────────────
+  // The visit id is made here, so the insert needs no read access to visits.
   async function restInsert(row) {
+    row.client_id = crypto.randomUUID();
     const r = await fetch(SUPABASE_URL + '/rest/v1/' + TABLE, {
       method: 'POST',
-      headers: { ...HEADERS, 'Prefer': 'return=representation' },
+      headers: { ...HEADERS, 'Prefer': 'return=minimal' },
       body: JSON.stringify(row)
     });
-    if (!r.ok) return null;
-    const data = await r.json();
-    return data && data[0] ? data[0].id : null;
+    return r.ok ? row.client_id : null;
   }
+
+  // Ids stored before client_id existed were numbers; ignore them.
+  var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   // ── Init ────────────────────────────────────────────────
   async function init() {
     var existingId = sessionStorage.getItem('_v_id');
-    if (existingId) { visitId = existingId; return; }
+    if (existingId && UUID_RE.test(existingId)) { visitId = existingId; return; }
 
     var COOLDOWN_MS = 10 * 60 * 1000;
     try {
       var lastTs = parseInt(localStorage.getItem('_v_ts') || '0', 10);
       var lastId = localStorage.getItem('_v_lid');
-      if (lastId && Date.now() - lastTs < COOLDOWN_MS) {
+      if (lastId && UUID_RE.test(lastId) && Date.now() - lastTs < COOLDOWN_MS) {
         visitId = lastId;
         sessionStorage.setItem('_v_id', lastId);
         return;
