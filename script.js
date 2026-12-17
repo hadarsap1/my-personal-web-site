@@ -378,6 +378,24 @@ if (mobileToggle && mobileMenu) {
 }
 
 // Smooth scroll + close mobile menu
+// Content above a target can grow during the scroll (lazy map, images),
+// so check once the scroll ends and correct if the target drifted.
+function scrollToSettled(target) {
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setTimeout(() => {
+    const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+    if (Math.abs(target.getBoundingClientRect().top - margin) > 40) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, 900);
+}
+
+if (location.hash.length > 1) {
+  window.addEventListener('load', () => {
+    const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (target) setTimeout(() => scrollToSettled(target), 300);
+  });
+}
 document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
   anchor.addEventListener('click', (e) => {
     const href = anchor.getAttribute('href');
@@ -387,7 +405,7 @@ document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     } else {
       e.preventDefault();
       const target = document.querySelector(href);
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (target) scrollToSettled(target);
     }
     // Close mobile menu
     if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
