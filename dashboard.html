@@ -161,6 +161,16 @@
     .utm-output { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
     .utm-output code { flex: 1; min-width: 240px; padding: 0.5rem 0.6rem; background: rgba(59,130,246,0.06); border: 1px dashed var(--color-border); border-radius: var(--radius-sm); font-size: 0.78rem; color: var(--color-text-secondary); word-break: break-all; }
     .utm-empty { font-size: 0.8rem; color: var(--color-text-faint); padding: 0.75rem 0; }
+    .funnel { display: flex; flex-direction: column; gap: 0.6rem; }
+    .funnel-row { display: grid; grid-template-columns: 170px 1fr 120px; gap: 0.75rem; align-items: center; font-size: 0.85rem; }
+    .funnel-label { color: var(--color-text-secondary); }
+    .funnel-track { background: rgba(255,255,255,0.05); border-radius: 6px; height: 22px; overflow: hidden; }
+    .funnel-bar { background: var(--color-primary); height: 100%; border-radius: 6px; min-width: 2px; }
+    .funnel-num { color: var(--color-text); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+    .funnel-num small { color: var(--color-text-faint); font-weight: 400; margin-left: 0.35rem; }
+    .funnel-note { font-size: 0.75rem; color: var(--color-text-faint); margin-top: 0.75rem; }
+    .click-target { display: block; font-size: 0.72rem; color: var(--color-text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    @media (max-width: 640px) { .funnel-row { grid-template-columns: 1fr 90px; } .funnel-track { grid-column: 1 / -1; grid-row: 2; } }
     .blocked-tag button { background: none; border: none; color: #ef4444; cursor: pointer; font-size: 0.8rem; padding: 0; line-height: 1; }
 
     /* ===== Heatmap ===== */
@@ -281,6 +291,22 @@
         <button class="time-btn" data-days="all">All</button>
       </div>
       <div id="chart-timeline"></div>
+    </div>
+
+    <!-- Visitor Funnel (events) -->
+    <div class="chart-card full">
+      <div class="chart-title">Visitor Funnel</div>
+      <div id="chart-funnel"></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Section Reach</div>
+      <div id="chart-sections"></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Top Clicks</div>
+      <div id="chart-clicks"></div>
     </div>
 
     <!-- Recent Visitors Log -->
@@ -440,6 +466,10 @@
 
   var allVisits = [];
   var filteredVisits = [];
+  var allEvents = [];
+  var visitAlias = {};
+  var SECTION_ORDER = ['home', 'track-record', 'pillars', 'experience', 'references', 'projects', 'travel', 'mission', 'contact'];
+  var SECTION_NAMES = { 'home': 'Home', 'track-record': 'Track record', 'pillars': 'Pillars', 'experience': 'Experience', 'references': 'References', 'projects': 'Projects', 'travel': 'Travel', 'mission': 'Mission', 'contact': 'Contact' };
   var filterFromDate = null;
   var blockedHashes = JSON.parse(localStorage.getItem('dash_blocked_ips') || '[]');
   OWNER_IP_HASHES.forEach(function(h) { if (blockedHashes.indexOf(h) === -1) blockedHashes.push(h); });
@@ -531,13 +561,31 @@
     }
   }
 
+  // Click and section events (owner-only read). A failure here must not stop the dashboard.
+  async function fetchAllEvents() {
+    var PAGE = 1000, from = 0, all = [];
+    try {
+      while (true) {
+        var r = await sb.from('events').select('visit_id,created_at,type,name,target')
+          .order('created_at', { ascending: false })
+          .range(from, from + PAGE - 1);
+        if (r.error) return all;
+        all = all.concat(r.data || []);
+        if (!r.data || r.data.length < PAGE || all.length >= 50000) return all;
+        from += PAGE;
+      }
+    } catch (_) { return all; }
+  }
+
   // ── Load Data ──
   async function loadData() {
     if (SUPABASE_URL === 'YOUR_SUPABASE_URL') {
       document.getElementById('dashboard').innerHTML = '<div class="dash-loading">Configure SUPABASE_URL and SUPABASE_KEY in dashboard.html and analytics.js to see data.</div>';
       return;
     }
-    var result = await fetchAllVisits();
+    var both = await Promise.all([fetchAllVisits(), fetchAllEvents()]);
+    var result = both[0];
+    allEvents = both[1] || [];
     if (result.error || !result.data) {
       var box = document.createElement('div');
       box.className = 'dash-loading';
@@ -684,6 +732,7 @@
     // Keep the entry with the highest time_spent_s.
     var DEDUP_MS = 2 * 60 * 1000;
     var seen = {};
+    var groups = {};
     base.forEach(function (v) {
       if (!v.visited_at) return;
       var ts = new Date(v.visited_at).getTime();
@@ -695,6 +744,14 @@
       if (!seen[key] || (v.time_spent_s || 0) > (seen[key].time_spent_s || 0)) {
         seen[key] = v;
       }
+      (groups[key] = groups[key] || []).push(v.client_id);
+    });
+    // Events of a collapsed duplicate count toward the visit that was kept
+    visitAlias = {};
+    Object.keys(groups).forEach(function (k) {
+      var kept = seen[k] && seen[k].client_id;
+      if (!kept) return;
+      groups[k].forEach(function (id) { if (id) visitAlias[id] = kept; });
     });
     filteredVisits = Object.values(seen)
       .sort(function (a, b) { return (b.visited_at || '').localeCompare(a.visited_at || ''); });
@@ -726,6 +783,7 @@
   function renderAll() {
     renderKPIs();
     renderTimeline(timelineState.days, timelineState.metric);
+    renderEvents();
     renderVisitorMap();
     renderVisitorLog();
     renderCountries();
@@ -1230,6 +1288,91 @@
       ul.appendChild(li);
     });
     container.appendChild(ul);
+  }
+
+  // ── Events: funnel, section reach, top clicks ──
+  function renderEvents() {
+    var funnelEl = document.getElementById('chart-funnel');
+    var secEl = document.getElementById('chart-sections');
+    var clickEl = document.getElementById('chart-clicks');
+    if (!funnelEl || !secEl || !clickEl) return;
+
+    // Only events from visits that pass the current filters
+    var events = allEvents.filter(function (e) { return visitAlias[e.visit_id]; });
+    var firstEvent = allEvents.reduce(function (m, e) { return !m || e.created_at < m ? e.created_at : m; }, null);
+    var empty = '<p class="ref-empty">No click data yet. New visits show here once this tracking is live.</p>';
+    if (!firstEvent || !events.length) {
+      funnelEl.innerHTML = empty; secEl.innerHTML = empty; clickEl.innerHTML = empty;
+      return;
+    }
+
+    var byVisit = {};
+    events.forEach(function (e) {
+      var id = visitAlias[e.visit_id];
+      var b = byVisit[id] = byVisit[id] || { sections: {}, start: false, sent: false };
+      if (e.type === 'section_view') b.sections[e.name] = true;
+      else if (e.type === 'form_start') b.start = true;
+      else if (e.type === 'form_submit') b.sent = true;
+    });
+    // Base: visits with events, plus any visit after tracking started,
+    // so visits from before tracking don't dilute the rates
+    var startMs = new Date(firstEvent).getTime();
+    var tracked = filteredVisits.filter(function (v) {
+      return v.client_id && (byVisit[v.client_id] || (v.visited_at && new Date(v.visited_at).getTime() >= startMs));
+    });
+    var total = tracked.length || 1;
+    function countWhere(fn) {
+      return tracked.filter(function (v) { var b = byVisit[v.client_id]; return b && fn(b); }).length;
+    }
+
+    var steps = [
+      ['Visited', tracked.length],
+      ['Saw Experience or Projects', countWhere(function (b) { return b.sections.experience || b.sections.projects; })],
+      ['Reached Contact', countWhere(function (b) { return b.sections.contact; })],
+      ['Started the form', countWhere(function (b) { return b.start || b.sent; })],
+      ['Sent the form', countWhere(function (b) { return b.sent; })]
+    ];
+    var html = '<div class="funnel">';
+    steps.forEach(function (st, i) {
+      var pct = Math.round(st[1] / total * 100);
+      var prev = i ? steps[i - 1][1] : 0;
+      var stepPct = i && prev ? Math.round(st[1] / prev * 100) + '% of previous' : '';
+      html += '<div class="funnel-row" title="' + escHtml(stepPct) + '">' +
+        '<span class="funnel-label">' + escHtml(st[0]) + '</span>' +
+        '<div class="funnel-track"><div class="funnel-bar" style="width:' + Math.max(pct, 0) + '%"></div></div>' +
+        '<span class="funnel-num">' + st[1] + '<small>' + pct + '%</small></span></div>';
+    });
+    html += '</div><p class="funnel-note">Based on ' + tracked.length + (tracked.length === 1 ? ' visit' : ' visits') + ' since ' + escHtml(firstEvent.slice(0, 10)) + ', when click tracking started. Percentages are of all those visits.</p>';
+    funnelEl.innerHTML = html;
+
+    // Section reach, in page order
+    var sHtml = '<div class="funnel">';
+    SECTION_ORDER.forEach(function (id) {
+      var n = countWhere(function (b) { return b.sections[id]; });
+      var pct = Math.round(n / total * 100);
+      sHtml += '<div class="funnel-row" style="grid-template-columns:110px 1fr 70px;">' +
+        '<span class="funnel-label">' + escHtml(SECTION_NAMES[id] || id) + '</span>' +
+        '<div class="funnel-track"><div class="funnel-bar" style="width:' + pct + '%;background:var(--color-cyan)"></div></div>' +
+        '<span class="funnel-num">' + pct + '%</span></div>';
+    });
+    secEl.innerHTML = sHtml + '</div>';
+
+    // Top clicks: count each visit once per link or button
+    var clicks = {};
+    events.forEach(function (e) {
+      if (e.type !== 'click') return;
+      var k = e.name + '||' + (e.target || '');
+      var c = clicks[k] = clicks[k] || { name: e.name, target: e.target, visits: {} };
+      c.visits[visitAlias[e.visit_id]] = true;
+    });
+    var list = Object.values(clicks).map(function (c) { c.n = Object.keys(c.visits).length; return c; })
+      .sort(function (a, b) { return b.n - a.n; }).slice(0, 10);
+    if (!list.length) { clickEl.innerHTML = '<p class="ref-empty">No clicks yet.</p>'; return; }
+    clickEl.innerHTML = '<ul class="ref-list">' + list.map(function (c) {
+      return '<li class="ref-item"><span class="ref-name">' + escHtml(c.name) +
+        (c.target ? '<span class="click-target">' + escHtml(c.target) + '</span>' : '') +
+        '</span><span class="ref-count" title="Visits that clicked">' + c.n + '</span></li>';
+    }).join('') + '</ul>';
   }
 
   // ── Donut Chart ──

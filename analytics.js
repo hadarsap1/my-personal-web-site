@@ -247,6 +247,106 @@
   });
   window.addEventListener('beforeunload', updateEngagement);
 
+  // ── Events: section views, clicks, form steps ───────────
+  // Never records what a visitor types: only names of sections, links and buttons.
+  var EVENTS_ON = !/dashboard/i.test(location.pathname);
+  var eventQueue = [];
+  var seenSections = {};
+
+  function clip(v, n) { v = (v || '').replace(/\s+/g, ' ').trim(); return v ? v.slice(0, n) : null; }
+
+  function queueEvent(type, name, target) {
+    if (!EVENTS_ON || !name) return;
+    if (eventQueue.length >= 200) return;
+    eventQueue.push({
+      type: type,
+      name: clip(name, 100),
+      target: clip(target, 300),
+      page_url: clip(location.pathname + location.search, 300)
+    });
+  }
+
+  function flushEvents(useKeepalive) {
+    if (!visitId || !eventQueue.length) return;
+    var batch = eventQueue.splice(0, eventQueue.length).map(function (e) {
+      e.visit_id = visitId; return e;
+    });
+    try {
+      fetch(SUPABASE_URL + '/rest/v1/events', {
+        method: 'POST',
+        headers: { ...HEADERS, 'Prefer': 'return=minimal' },
+        body: JSON.stringify(batch),
+        keepalive: !!useKeepalive
+      }).catch(function () {});
+    } catch (_) {}
+  }
+
+  function linkTarget(el) {
+    var href = el.getAttribute('href');
+    if (!href) return null;
+    if (/^mailto:/i.test(href)) return 'mailto';
+    if (/^tel:/i.test(href)) return 'tel';
+    if (href.charAt(0) === '#') return href;
+    try {
+      var u = new URL(href, location.href);
+      if (u.host === location.host) return u.pathname + u.hash;
+      return u.host + u.pathname;
+    } catch (_) { return null; }
+  }
+
+  function setupEvents() {
+    if (!EVENTS_ON) return;
+    try {
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            var id = en.target.id;
+            if (en.isIntersecting && id && !seenSections[id]) {
+              seenSections[id] = true;
+              queueEvent('section_view', id, null);
+              io.unobserve(en.target);
+            }
+          });
+        }, { threshold: 0.25 });
+        document.querySelectorAll('section[id]').forEach(function (s) { io.observe(s); });
+      }
+
+      document.addEventListener('click', function (e) {
+        var el = e.target && e.target.closest && e.target.closest('a, button');
+        if (!el) return;
+        var name = el.getAttribute('data-track') || el.getAttribute('aria-label') || el.textContent;
+        var name60 = clip(name, 60);
+        if (!name60) return;
+        var section = el.closest('section[id]');
+        var target = el.tagName === 'A' ? linkTarget(el) : (section ? '#' + section.id : null);
+        queueEvent('click', name60, target);
+      }, true);
+
+      var form = document.getElementById('inquiry-form');
+      if (form) {
+        var started = false;
+        form.addEventListener('focusin', function () {
+          if (started) return;
+          started = true;
+          var active = form.querySelector('.inquiry-intent-active');
+          queueEvent('form_start', (active && active.dataset.intent) || 'inquiry', null);
+        });
+      }
+      // script.js fires this only after the inquiry was saved
+      window.addEventListener('inquiry-sent', function (e) {
+        queueEvent('form_submit', (e.detail && e.detail.intent) || 'inquiry', null);
+        flushEvents(false);
+      });
+
+      setInterval(function () { flushEvents(false); }, 5000);
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') flushEvents(true);
+      });
+      window.addEventListener('pagehide', function () { flushEvents(true); });
+    } catch (_) { /* analytics must never break the site */ }
+  }
+
   // ── Go ──────────────────────────────────────────────────
-  init();
+  setupEvents();
+  init().then(function () { flushEvents(false); });
 })();

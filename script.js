@@ -628,6 +628,7 @@ function initInquiryForm() {
         })
       });
       if (!r.ok) throw new Error('insert failed');
+      try { window.dispatchEvent(new CustomEvent('inquiry-sent', { detail: { intent: intent } })); } catch (_) {}
       form.reset();
       showStatus(isResume ? 'Got it. A tailored resume is on its way within 24 hours.' : 'Message sent. I reply within 24 hours.', true);
     } catch (_) {
