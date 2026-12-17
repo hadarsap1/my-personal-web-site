@@ -407,7 +407,7 @@ p {
 }
 
 .timeline-year {
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -440,7 +440,7 @@ p {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: #0d9488;
+  background: #0f766e;
   color: #ffffff;
   padding: 0.75rem 1.5rem;
   border-radius: 9999px;
@@ -450,7 +450,7 @@ p {
 }
 
 .contact-btn-primary:hover {
-  background: #0f766e;
+  background: #115e59;
   transform: translateY(-1px);
   box-shadow: 0 4px 16px rgba(13, 148, 136, 0.35);
 }
@@ -590,7 +590,7 @@ p {
    SCROLL FADE-IN ANIMATIONS
    ========================================================================== */
 
-.fade-in {
+.js .fade-in {
   opacity: 0;
   transform: translateY(20px);
   transition: opacity 0.55s ease, transform 0.55s ease;
@@ -721,7 +721,7 @@ p {
 }
 
 .glass-tooltip .tooltip-insight-title {
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -820,7 +820,7 @@ html.dark .passport-card::after {
 }
 
 .location-insight-label {
-  font-size: 0.67rem;
+  font-size: 0.75rem;
   color: #0d9488;
   font-weight: 700;
   text-transform: uppercase;
@@ -949,7 +949,7 @@ html.dark .passport-card::after {
 .terminal-dots span:nth-child(3) { background: #27c93f; }
 
 .terminal-filename {
-  font-size: 0.67rem;
+  font-size: 0.75rem;
   color: #6b7280;
   margin: 0 auto;
   letter-spacing: 0.02em;
@@ -959,7 +959,8 @@ html.dark .passport-card::after {
   padding: 0.875rem 1.1rem 1rem;
   font-size: 0.775rem;
   line-height: 1.6;
-  min-height: 2.5rem;
+  /* Reserve the full output height so the hero doesn't jump while it types */
+  min-height: 13.75rem;
 }
 
 .terminal-prompt-row {
@@ -1089,7 +1090,7 @@ html.dark .passport-card::after {
 }
 
 .gitlog-title {
-  font-size: 0.67rem;
+  font-size: 0.75rem;
   color: #6b7280;
   letter-spacing: 0.02em;
 }
@@ -1180,7 +1181,7 @@ html.dark .passport-card::after {
 }
 
 .gitlog-tag {
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   padding: 0.18rem 0.5rem;
   border-radius: 5px;
   font-weight: 700;
@@ -1263,9 +1264,9 @@ html.dark .passport-card::after {
 
 @media (max-width: 640px) {
   .api-body { padding: 0.7rem 0.85rem 0.8rem; }
-  .api-line { font-size: 0.68rem; line-height: 1.85; }
+  .api-line { font-size: 0.75rem; line-height: 1.85; }
   .api-field { padding-left: 0.9rem; }
-  .api-endpoint { font-size: 0.65rem; }
+  .api-endpoint { font-size: 0.75rem; }
 }
 
 .api-titlebar {
@@ -1278,7 +1279,7 @@ html.dark .passport-card::after {
 }
 
 .api-method {
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   color: #22d3ee;
@@ -1295,7 +1296,7 @@ html.dark .passport-card::after {
 }
 
 .api-status-ok {
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: #22c55e;
 }
@@ -1425,7 +1426,7 @@ html.dark .passport-card::after {
 .testimonial-tag {
   display: inline-block;
   align-self: flex-start;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1758,7 +1759,6 @@ html.dark .w-full.h-px.bg-\[\#e5e7eb\] {
 html.dark .text-\[\#111827\] { color: #f9fafb !important; }
 html.dark .text-\[\#374151\] { color: #d1d5db !important; }
 html.dark .text-\[\#6b7280\] { color: #9ca3af !important; }
-html.dark .text-\[\#9ca3af\] { color: #6b7280 !important; }
 
 /* Common bg colors used inline */
 html.dark .bg-\[\#f8f9fa\] { background: #0a0e1a !important; }
@@ -1933,7 +1933,7 @@ html.dark #resume-contact {
    Applied via JS IntersectionObserver on .section-reveal elements.
    ========================================================================== */
 
-.section-reveal {
+.js .section-reveal {
   opacity: 0;
   transform: translateY(18px);
   transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
@@ -1979,3 +1979,11 @@ html.dark .pillar-tab[aria-selected="false"]:hover {
   background: rgba(255,255,255,0.05);
   color: #f9fafb;
 }
+
+/* Accessibility: AA contrast for small teal text on light backgrounds */
+html:not(.dark) .text-\[\#0d9488\] { color: #0f766e; }
+html:not(.dark) .hover\:text-\[\#0d9488\]:hover { color: #0f766e; }
+
+/* Anchor jumps land below the floating nav */
+section[id] { scroll-margin-top: 96px; }
+#inquiry-form { scroll-margin-top: 140px; }

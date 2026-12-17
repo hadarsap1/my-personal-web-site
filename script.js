@@ -226,6 +226,7 @@ function hideTooltip() {
 }
 
 function selectGroup(id) {
+  if (!projection) return;
   activeGroupId = id;
   const groupCities = cities.filter((c) => c.group === id);
   if (groupCities.length === 0) return;
@@ -397,16 +398,33 @@ document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
 });
 
 // Init map when travel section is visible
+// d3 and topojson load only when the visitor nears the map, not on page load
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const el = document.createElement('script');
+    el.src = src;
+    el.onload = resolve;
+    el.onerror = reject;
+    document.head.appendChild(el);
+  });
+}
+
 const mapObserver = new IntersectionObserver(
   (entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
-        initD3Map();
         mapObserver.disconnect();
+        loadScript('https://d3js.org/d3.v7.min.js')
+          .then(() => loadScript('https://d3js.org/topojson.v3.min.js'))
+          .then(initD3Map)
+          .catch(() => {
+            const sk = document.querySelector('#map-container .map-skeleton span');
+            if (sk) sk.textContent = 'Map unavailable';
+          });
       }
     });
   },
-  { threshold: 0.1 }
+  { rootMargin: '600px 0px' }
 );
 
 const travelSection = document.getElementById('travel');
@@ -468,7 +486,7 @@ function initInquiryForm() {
     status.hidden = true;
   }
 
-  function showStatus(text, ok) {
+  function showStatus(text, ok, mailHref) {
     status.textContent = '';
     status.hidden = false;
     status.classList.remove('text-emerald-400', 'text-amber-400');
@@ -478,7 +496,7 @@ function initInquiryForm() {
     } else {
       status.append(text + ' ');
       const a = document.createElement('a');
-      a.href = 'mailto:hadarsap@gmail.com';
+      a.href = mailHref || 'mailto:hadarsap@gmail.com';
       a.className = 'underline';
       a.textContent = 'email me directly';
       status.append(a, '.');
@@ -527,7 +545,17 @@ function initInquiryForm() {
       form.reset();
       showStatus(isResume ? 'Got it — a tailored resume is on its way within 24 hours.' : 'Message sent. I reply within 24 hours.', true);
     } catch (_) {
-      showStatus('Something went wrong — please', false);
+      // Keep what the visitor typed: prefill the email so the inquiry isn't lost
+      const lines = [
+        isResume ? 'Tailored resume request' : 'Message',
+        company ? 'Company and role: ' + company : '',
+        (isResume && jdInput.value.trim()) ? 'Job description: ' + jdInput.value.trim() : '',
+        message,
+        'Reply to: ' + email
+      ].filter(Boolean);
+      const subject = isResume ? 'Tailored resume request' + (company ? ' - ' + company : '') : 'Message from hadarsap.online';
+      const href = 'mailto:hadarsap@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
+      showStatus('Something went wrong. Your details are saved in this email, please', false, href);
     } finally {
       btn.disabled = false;
     }
