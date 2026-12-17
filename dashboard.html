@@ -154,6 +154,13 @@
     .filter-btn.danger.active { background: rgba(239,68,68,0.15); border-color: #ef4444; color: #ef4444; }
     .blocked-list { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
     .blocked-tag { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.5rem; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2); border-radius: 4px; font-size: 0.7rem; color: #ef4444; font-family: monospace; }
+    .utm-builder { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; margin-bottom: 0.75rem; }
+    .utm-builder label { display: block; font-size: 0.75rem; color: var(--color-text-muted); font-weight: 500; margin-bottom: 0.3rem; }
+    .utm-builder input, .utm-builder select { width: 100%; padding: 0.5rem 0.6rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-sm); color: var(--color-text); font-size: 0.85rem; font-family: inherit; outline: none; }
+    .utm-builder input:focus, .utm-builder select:focus { border-color: var(--color-primary); }
+    .utm-output { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+    .utm-output code { flex: 1; min-width: 240px; padding: 0.5rem 0.6rem; background: rgba(59,130,246,0.06); border: 1px dashed var(--color-border); border-radius: var(--radius-sm); font-size: 0.78rem; color: var(--color-text-secondary); word-break: break-all; }
+    .utm-empty { font-size: 0.8rem; color: var(--color-text-faint); padding: 0.75rem 0; }
     .blocked-tag button { background: none; border: none; color: #ef4444; cursor: pointer; font-size: 0.8rem; padding: 0; line-height: 1; }
 
     /* ===== Heatmap ===== */
@@ -215,6 +222,13 @@
       <button class="filter-btn" id="filter-clear">Show All</button>
       <span class="filter-info" id="filter-info"></span>
     </div>
+    <div class="filter-bar" style="margin-bottom:0.75rem;">
+      <label>Traffic:</label>
+      <button class="filter-btn traffic-btn" data-traffic="human" title="Hide bots, crawlers, test runs and your own visits">People only</button>
+      <button class="filter-btn traffic-btn" data-traffic="all" title="Everything except your excluded IPs">All</button>
+      <button class="filter-btn traffic-btn" data-traffic="excluded" title="Only what the People view hides">Hidden only</button>
+      <span class="filter-info" id="traffic-info"></span>
+    </div>
     <div class="filter-bar" style="margin-bottom:0;">
       <label>My traffic:</label>
       <button class="filter-btn danger" id="block-my-ip" title="Exclude your current IP from all dashboard views">⛔ Exclude My IP</button>
@@ -227,14 +241,14 @@
 
   <!-- KPI Cards — row 1 -->
   <div class="kpi-row">
-    <div class="kpi-card"><div class="kpi-label">Total Visits</div><div class="kpi-value" id="kpi-total">—</div></div>
+    <div class="kpi-card"><div class="kpi-label">Visits</div><div class="kpi-value" id="kpi-total">—</div></div>
     <div class="kpi-card"><div class="kpi-label">Unique Visitors</div><div class="kpi-value" id="kpi-unique">—</div></div>
     <div class="kpi-card"><div class="kpi-label">Today</div><div class="kpi-value" id="kpi-today">—</div></div>
     <div class="kpi-card"><div class="kpi-label">Returning</div><div class="kpi-value" id="kpi-returning">—</div></div>
   </div>
   <!-- KPI Cards — row 2 -->
   <div class="kpi-row">
-    <div class="kpi-card"><div class="kpi-label">Avg Time on Page</div><div class="kpi-value" id="kpi-time">—</div></div>
+    <div class="kpi-card"><div class="kpi-label" title="Median time the tab was in focus">Median Engaged Time</div><div class="kpi-value" id="kpi-time">—</div></div>
     <div class="kpi-card"><div class="kpi-label">Top Country</div><div class="kpi-value" id="kpi-country">—</div></div>
     <div class="kpi-card"><div class="kpi-label">Top City</div><div class="kpi-value" id="kpi-city">—</div></div>
     <div class="kpi-card"><div class="kpi-label">Top ISP / Org</div><div class="kpi-value" id="kpi-org" style="font-size:1.1rem;">—</div></div>
@@ -370,9 +384,27 @@
       <div id="chart-utm-source"></div>
     </div>
 
-    <div class="chart-card">
-      <div class="chart-title">UTM Campaigns</div>
-      <div id="chart-utm-campaign"></div>
+    <div class="chart-card full" id="utm-card">
+      <div class="chart-title">Application Links</div>
+      <p class="utm-empty" style="padding-top:0;">Make a tagged link for each application or outreach, then see which ones got opened.</p>
+      <div class="utm-builder">
+        <div><label for="utm-campaign">Company or role</label><input id="utm-campaign" type="text" placeholder="e.g. Acme Head of Product" autocomplete="off"></div>
+        <div><label for="utm-source">Where you send it</label>
+          <select id="utm-source"><option value="linkedin">LinkedIn</option><option value="email">Email</option><option value="application">Application form</option><option value="referral">Referral</option><option value="cv">CV / PDF</option></select></div>
+        <div><label for="utm-medium">Type</label>
+          <select id="utm-medium"><option value="job_application">Job application</option><option value="outreach">Outreach</option><option value="post">Post</option></select></div>
+      </div>
+      <div class="utm-output">
+        <code id="utm-url">Type a company to make a link</code>
+        <button class="filter-btn" id="utm-copy" disabled>Copy &amp; save</button>
+        <span class="filter-info" id="utm-msg" aria-live="polite"></span>
+      </div>
+      <div class="visitor-log-wrap" style="max-height:360px;">
+        <table class="visitor-log" style="min-width:640px;">
+          <thead><tr><th>Campaign</th><th>Source</th><th>Visits</th><th>Visitors</th><th>Median engaged</th><th>Max scroll</th><th>Last visit</th><th></th></tr></thead>
+          <tbody id="utm-table"></tbody>
+        </table>
+      </div>
     </div>
 
     <div class="chart-card">
@@ -412,6 +444,42 @@
   var blockedHashes = JSON.parse(localStorage.getItem('dash_blocked_ips') || '[]');
   OWNER_IP_HASHES.forEach(function(h) { if (blockedHashes.indexOf(h) === -1) blockedHashes.push(h); });
   var myIpHash = null;
+  var myIpHashes = [];
+  // Must match analytics.js, which stores SHA-256(IP_SALT + ip) since 2026-07-15.
+  var IP_SALT = 'hadarsap-v1';
+  var trafficMode = localStorage.getItem('dash_traffic') || 'human';
+  var hiddenCounts = { bot: 0, internal: 0, owner: 0 };
+
+  // Rows are never deleted; the dashboard only hides them from the People view.
+  var INTERNAL_PAGE_RE = /^file:|^\/(users|home)\/|^[a-z]:|localhost|127\.0\.0\.1|^\/test|srcdoc|[?&](qa-from|qa-jump|theme)=|[?&]v=[0-9a-f]{7}/i;
+  var INTERNAL_REF_RE = /localhost|127\.0\.0\.1/i;
+  var DATACENTER_ORG_RE = /google llc|microsoft|amazon|aws|hostroyale|level 3|^cloud$|code200|m247|meta platforms|alibaba|web2objects|ahrefs|triple c cloud|constant company|trafficforce|akamai|datacamp|hostpapa|digitalocean|ovh|hetzner|linode|oracle|tencent|contabo|vultr|choopa|leaseweb|scaleway|hostinger|godaddy|fastly|cloudflare|semrush|censys|panq/i;
+
+  function isEngaged(v) {
+    return (v.scroll_depth || 0) > 0 || (v.click_count || 0) > 0 || (v.focused_time_s || 0) >= 5;
+  }
+
+  // 'internal' = test runs and local copies, 'bot' = data-center traffic that never engaged.
+  function classifyVisit(v) {
+    if (INTERNAL_PAGE_RE.test(v.page_url || '') || INTERNAL_REF_RE.test(v.referrer || '')) return 'internal';
+    var dc = DATACENTER_ORG_RE.test(v.org || '') || /scamadviser/i.test(v.utm_medium || '');
+    if (dc && !isEngaged(v)) return 'bot';
+    return 'human';
+  }
+
+  function engagedSeconds(v) { return v.focused_time_s || v.time_spent_s || 0; }
+
+  function median(arr) {
+    if (!arr.length) return 0;
+    var a = arr.slice().sort(function (x, y) { return x - y; });
+    var m = Math.floor(a.length / 2);
+    return a.length % 2 ? a[m] : Math.round((a[m - 1] + a[m]) / 2);
+  }
+
+  async function sha256Hex(text) {
+    var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+  }
 
   // ── Sign-in gate (Supabase magic link; RLS lets only the owner read) ──
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -484,6 +552,8 @@
     applyFilter();
     bindTimeToggle();
     bindFilter();
+    bindTraffic();
+    bindUtmBuilder();
     bindBlockIp();
     renderBlockedList();
   }
@@ -512,12 +582,14 @@
     }
 
     if (ip) {
-      var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip));
-      myIpHash = Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+      // Salted hash for visits since July, plain hash for older rows.
+      myIpHash = await sha256Hex(IP_SALT + ip);
+      myIpHashes = [myIpHash, await sha256Hex(ip)];
       var btn = document.getElementById('block-my-ip');
       // Auto-exclude owner's IP on every dashboard load
-      if (blockedHashes.indexOf(myIpHash) === -1) {
-        blockedHashes.push(myIpHash);
+      var added = false;
+      myIpHashes.forEach(function (h) { if (blockedHashes.indexOf(h) === -1) { blockedHashes.push(h); added = true; } });
+      if (added) {
         saveBlockedHashes();
         renderBlockedList();
         applyFilter(); // Re-render now that IP is excluded
@@ -551,11 +623,11 @@
       if (!myIpHash) { document.getElementById('filter-info').textContent = 'IP detection failed - disable ad blocker and refresh'; return; }
       var idx = blockedHashes.indexOf(myIpHash);
       if (idx === -1) {
-        blockedHashes.push(myIpHash);
+        myIpHashes.forEach(function (h) { if (blockedHashes.indexOf(h) === -1) blockedHashes.push(h); });
         this.classList.add('active');
         this.textContent = 'My IP Excluded ✓';
       } else {
-        blockedHashes.splice(idx, 1);
+        blockedHashes = blockedHashes.filter(function (h) { return myIpHashes.indexOf(h) === -1; });
         this.classList.remove('active');
         this.textContent = 'Exclude My IP';
       }
@@ -590,12 +662,15 @@
   // ── Filter ──
   function applyFilter() {
     // Start with all visits, then apply blocked IPs filter
-    var base = allVisits;
-    if (blockedHashes.length) {
-      base = base.filter(function (v) {
-        return !v.ip_hash || blockedHashes.indexOf(v.ip_hash) === -1;
-      });
-    }
+    hiddenCounts = { bot: 0, internal: 0, owner: 0 };
+    var base = allVisits.filter(function (v) {
+      var owner = !!v.ip_hash && blockedHashes.indexOf(v.ip_hash) !== -1;
+      var kind = owner ? 'owner' : classifyVisit(v);
+      if (kind !== 'human') hiddenCounts[kind]++;
+      if (trafficMode === 'excluded') return kind !== 'human';
+      if (owner) return false;
+      return trafficMode === 'all' || kind === 'human';
+    });
 
     if (filterFromDate) {
       base = base.filter(function (v) {
@@ -628,6 +703,13 @@
     var parts = [];
     if (filterFromDate) parts.push('from ' + filterFromDate);
     if (blockedHashes.length) parts.push(blockedHashes.length + ' IP(s) excluded');
+    if (trafficMode === 'human') parts.push('people only');
+    var tInfo = document.getElementById('traffic-info');
+    var counts = hiddenCounts.bot + ' bot, ' + hiddenCounts.internal + ' test and ' + hiddenCounts.owner + ' own visits';
+    if (tInfo) tInfo.textContent = trafficMode === 'excluded' ? 'Showing only ' + counts
+      : trafficMode === 'all' ? 'Includes bots and tests. ' + hiddenCounts.owner + ' own visits stay hidden'
+      : 'Hiding ' + counts;
+    document.querySelectorAll('.traffic-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.traffic === trafficMode); b.setAttribute('aria-pressed', b.dataset.traffic === trafficMode ? 'true' : 'false'); });
     info.textContent = parts.length ? 'Showing ' + filteredVisits.length + ' of ' + allVisits.length + ' visits (' + parts.join(', ') + ')' : '';
 
     if (filterFromDate) {
@@ -661,11 +743,106 @@
     renderScrollDepth();
     renderEngagement();
     renderBarList('chart-utm-source', groupBy('utm_source').filter(function (d) { return d[0] !== 'Unknown'; }));
-    renderBarList('chart-utm-campaign', groupBy('utm_campaign').filter(function (d) { return d[0] !== 'Unknown'; }));
+    renderCampaigns();
     renderDonut('chart-connection', groupBy('connection_type'));
     renderBarList('chart-viewport', groupBy('viewport'));
     renderProfiles();
     renderHourDistribution();
+  }
+
+  function bindTraffic() {
+    document.querySelectorAll('.traffic-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        trafficMode = b.dataset.traffic;
+        localStorage.setItem('dash_traffic', trafficMode);
+        applyFilter();
+      });
+    });
+  }
+
+  // ── Application links (UTM) ──
+  var SITE_URL = 'https://hadarsap.online/';
+  function loadSavedLinks() {
+    try { return JSON.parse(localStorage.getItem('dash_utm_links') || '[]'); } catch (_) { return []; }
+  }
+  function slugify(str) {
+    return (str || '').toLowerCase().trim().replace(/[^a-z0-9\u0590-\u05ff]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+  }
+  function currentUtm() {
+    var campaign = slugify(document.getElementById('utm-campaign').value);
+    if (!campaign) return null;
+    var source = document.getElementById('utm-source').value;
+    var medium = document.getElementById('utm-medium').value;
+    var q = new URLSearchParams({ utm_source: source, utm_medium: medium, utm_campaign: campaign });
+    return { campaign: campaign, source: source, medium: medium, url: SITE_URL + '?' + q.toString() };
+  }
+  function bindUtmBuilder() {
+    var out = document.getElementById('utm-url');
+    var btn = document.getElementById('utm-copy');
+    var msg = document.getElementById('utm-msg');
+    function refresh() {
+      var u = currentUtm();
+      out.textContent = u ? u.url : 'Type a company to make a link';
+      btn.disabled = !u;
+      msg.textContent = '';
+    }
+    ['utm-campaign', 'utm-source', 'utm-medium'].forEach(function (id) {
+      document.getElementById(id).addEventListener('input', refresh);
+    });
+    btn.addEventListener('click', async function () {
+      var u = currentUtm();
+      if (!u) return;
+      var links = loadSavedLinks();
+      if (!links.some(function (l) { return l.url === u.url; })) {
+        links.unshift({ campaign: u.campaign, source: u.source, url: u.url, created: new Date().toISOString() });
+        localStorage.setItem('dash_utm_links', JSON.stringify(links.slice(0, 200)));
+      }
+      try { await navigator.clipboard.writeText(u.url); msg.textContent = 'Copied and saved.'; }
+      catch (_) { msg.textContent = 'Saved. Copy the link above by hand.'; }
+      renderCampaigns();
+    });
+    document.getElementById('utm-table').addEventListener('click', async function (e) {
+      var b = e.target.closest('button[data-url]');
+      if (!b) return;
+      try { await navigator.clipboard.writeText(b.dataset.url); b.textContent = 'Copied'; } catch (_) { b.textContent = 'Copy failed'; }
+      setTimeout(function () { b.textContent = 'Copy'; }, 1500);
+    });
+  }
+
+  function renderCampaigns() {
+    var tbody = document.getElementById('utm-table');
+    if (!tbody) return;
+    var rows = {};
+    function key(c, s) { return (c || '') + '||' + (s || ''); }
+    loadSavedLinks().forEach(function (l) {
+      rows[key(l.campaign, l.source)] = { campaign: l.campaign, source: l.source, url: l.url, visits: [], created: l.created };
+    });
+    filteredVisits.forEach(function (v) {
+      if (!v.utm_campaign) return;
+      var k = key(v.utm_campaign, v.utm_source);
+      if (!rows[k]) rows[k] = { campaign: v.utm_campaign, source: v.utm_source || '', url: null, visits: [] };
+      rows[k].visits.push(v);
+    });
+    var list = Object.values(rows).sort(function (a, b) {
+      var la = a.visits.length ? a.visits[0].visited_at : (a.created || '');
+      var lb = b.visits.length ? b.visits[0].visited_at : (b.created || '');
+      return lb.localeCompare(la);
+    });
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="8" class="utm-empty">No tagged visits yet. Make a link above and use it in your next application.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = list.map(function (r) {
+      var ips = {};
+      r.visits.forEach(function (v) { if (v.ip_hash) ips[v.ip_hash] = true; });
+      var eng = median(r.visits.map(engagedSeconds).filter(function (t) { return t > 0; }));
+      var scroll = r.visits.reduce(function (m, v) { return Math.max(m, v.scroll_depth || 0); }, 0);
+      var last = r.visits.length ? formatTime(r.visits[0].visited_at) : 'Not opened yet';
+      return '<tr><td>' + escHtml(r.campaign) + '</td><td>' + escHtml(r.source) + '</td><td>' + r.visits.length +
+        '</td><td>' + Object.keys(ips).length + '</td><td>' + (eng ? escHtml(formatDuration(eng)) : '—') +
+        '</td><td>' + (scroll ? scroll + '%' : '—') + '</td><td>' + escHtml(last) + '</td><td>' +
+        (r.url ? '<button class="filter-btn" data-url="' + escHtml(r.url) + '">Copy</button>' : '') + '</td></tr>';
+    }).join('');
   }
 
   function bindFilter() {
@@ -729,10 +906,10 @@
       document.getElementById('kpi-returning').textContent = '—';
     }
 
-    var times = filteredVisits.map(function (v) { return v.time_spent_s || 0; }).filter(function (t) { return t > 0; });
+    var times = filteredVisits.map(engagedSeconds).filter(function (t) { return t > 0; });
     if (times.length) {
-      var avg = Math.round(times.reduce(function (a, b) { return a + b; }, 0) / times.length);
-      document.getElementById('kpi-time').innerHTML = avg + '<span class="kpi-unit">s</span>';
+      var med = median(times);
+      document.getElementById('kpi-time').innerHTML = med + '<span class="kpi-unit">s</span>';
     } else {
       document.getElementById('kpi-time').textContent = '—';
     }
