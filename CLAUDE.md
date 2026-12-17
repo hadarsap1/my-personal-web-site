@@ -19,6 +19,7 @@ Static portfolio site. No build tools, no bundler. Tailwind CSS via pinned CDN (
 | `privacy-policy.html` | — | Privacy policy (linked from contact) | — |
 | `logos/` | — | SVG/PNG company logos for marquee strip | arpalus, kimberly-clark, nestle, storenext (color + mono variants) |
 | `.github/workflows/deploy.yml` | — | GitHub Pages deploy on push to `master` | — |
+| `.github/workflows/health-check.yml` | — | Daily check of the site and Supabase; opens a `health-check` issue on failure | Reads URL/key from `analytics.js` |
 
 ## Images
 
@@ -66,8 +67,9 @@ HTML5 + Tailwind CSS 3.4.17 (CDN, pinned) + vanilla JS. External CDN libs: Tailw
 - **CSS**: Tailwind utilities for layout, spacing, color. `style.css` only for: `.bento-card` chrome, scroll animations, D3 map elements, terminal/gitlog/api-card chrome, dark-mode overrides, reduced-motion, section reveals.
 - **JS**: Vanilla DOM APIs only. No modules, no imports, no npm.
 - **Dark mode**: `html.dark` class. CSS selectors pattern: `html.dark .some-class { ... }`. Tailwind `dark:` prefix also works because `darkMode: 'class'` is set in the inline config.
-- **D3 map**: Natural Earth projection, lazy-init via IntersectionObserver on `#travel`. Coords as `[lng, lat]`. Dark bg (`#0a0e1a`). `cities` array in `script.js:6` — **never modify without explicit request**.
-- **Scroll animations**: IntersectionObserver adds `.visible` to `.fade-in` / `.section-reveal` elements.
+- **D3 map**: Natural Earth projection. d3 and topojson are not in `<script>` tags: `loadScript()` in `script.js` fetches them when `#travel` is within 600px of the viewport, then calls `initD3Map()`. Coords as `[lng, lat]`. Dark bg (`#0a0e1a`). `cities` array in `script.js:6` — **never modify without explicit request**.
+- **Scroll animations**: IntersectionObserver adds `.visible` to `.fade-in` / `.section-reveal` elements. They start hidden only under `html.js` (set by the first inline script), so content stays visible if JS fails.
+- **Accessibility floor**: text at least 12px (`text-xs`); small grey text on light backgrounds uses `#6b7280`, not `#9ca3af`; teal text and white-on-teal buttons use `#0f766e` for 4.5:1 contrast.
 - **Map data**: `cdn.jsdelivr.net/npm/world-atlas@2`.
 - **Mobile nav**: `#mobile-toggle` toggles `hidden` on `#mobile-menu`.
 - **Analytics**: `analytics.js` uses plain `fetch` against Supabase REST API — no SDK. `visitId` stored in `sessionStorage`; cross-tab deduplication via `localStorage`. IP hashed with salt before storage.
