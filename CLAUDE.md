@@ -10,7 +10,7 @@ Static portfolio site. No build tools, no bundler. Tailwind CSS via pinned CDN (
 | `style.css` | ~1930 | Custom CSS — bento cards, D3 map, animations, dark mode | `.bento-card`, `.gitlog-card`, `.terminal-card`, `.api-card`, D3 map styles, `.fade-in`, `.section-reveal`, dark-mode selectors `html.dark ...` |
 | `script.js` | ~737 | D3 travel map, scroll animations, terminal, git-log, API card, theme toggle, pillar tabs | `cities` array (lines 6–32), `insightGroups` (34–47), `initD3Map()`, `initTerminal()`, `initGitLog()`, `initApiCard()`, `initThemeToggle()`, `initPillarTabs()` |
 | `analytics.js` | ~248 | Visitor tracking via Supabase REST API (no SDK) | `init()` inserts visit row; `updateEngagement()` patches on leave; geo via `ipwho.is` → `ipapi.co`; salted SHA-256 ip_hash; Supabase table: `visits` |
-| `dashboard.html` | ~1321 | Private analytics dashboard | Client-side password gate, D3.js charts, reads `visits` table |
+| `dashboard.html` | ~1350 | Private analytics dashboard | Supabase magic-link sign-in (RLS: owner email only), paged reads of `visits`, D3.js charts |
 | `404.html` | — | GitHub Pages custom 404 | Auto-served by GitHub Pages for missing routes |
 | `now/index.html` | — | /now page (what I'm doing now) | Standalone page, shares `style.css` |
 | `projects/clearday/index.html` | — | Clearday case study | — |
@@ -90,7 +90,7 @@ No build step. To verify changes:
 
 ## Supabase Analytics (security note)
 
-The `visits` table uses anon `INSERT` + `UPDATE` via RLS. For a future hardening pass: restrict anon to `INSERT` only, move engagement updates to a Postgres RPC, and gate dashboard reads via an Edge Function with a real secret instead of client-side password.
+`analytics.js` makes a `client_id` (UUID) per visit and inserts with `return=minimal`, so anon needs INSERT only. Engagement goes through the `update_visit_engagement(p_id uuid, ...)` RPC (security definer, matches `client_id`, last 24h only). Reads of `visits` and `inquiries` are allowed only to the signed-in owner email via RLS; the dashboard signs in with a Supabase magic link.
 
 ## Rules
 
