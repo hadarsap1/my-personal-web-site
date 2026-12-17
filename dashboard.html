@@ -171,6 +171,22 @@
     .funnel-note { font-size: 0.75rem; color: var(--color-text-faint); margin-top: 0.75rem; }
     .click-target { display: block; font-size: 0.72rem; color: var(--color-text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     @media (max-width: 640px) { .funnel-row { grid-template-columns: 1fr 90px; } .funnel-track { grid-column: 1 / -1; grid-row: 2; } }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .card-head .chart-title { margin-bottom: 0; }
+    .card-note { font-size: 0.78rem; color: var(--color-text-faint); margin: -0.25rem 0 0.75rem; line-height: 1.5; }
+    .net-mix { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.9rem; }
+    .net-chip { font-size: 0.75rem; padding: 0.2rem 0.6rem; border-radius: 999px; border: 1px solid var(--color-border); color: var(--color-text-secondary); }
+    .net-chip b { color: var(--color-text); font-weight: 600; margin-left: 0.25rem; }
+    .signal { display: inline-block; font-size: 0.7rem; font-weight: 600; padding: 0.15rem 0.5rem; border-radius: 999px; white-space: nowrap; }
+    .signal-likely { background: rgba(16,185,129,0.15); color: #34d399; }
+    .signal-maybe { background: rgba(245,158,11,0.15); color: #fbbf24; }
+    .signal-why { display: block; font-size: 0.7rem; color: var(--color-text-faint); margin-top: 0.2rem; white-space: normal; }
+    .inq-msg { max-width: 360px; white-space: pre-wrap; word-break: break-word; }
+    .inq-msg details summary { cursor: pointer; color: var(--color-text-secondary); }
+    .inq-row.done td { opacity: 0.55; }
+    .inq-handled { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; font-size: 0.8rem; min-height: 28px; }
+    .inq-handled input { width: 18px; height: 18px; cursor: pointer; }
+    .inq-error { color: #f87171; font-size: 0.78rem; }
     .blocked-tag button { background: none; border: none; color: #ef4444; cursor: pointer; font-size: 0.8rem; padding: 0; line-height: 1; }
 
     /* ===== Heatmap ===== */
@@ -307,6 +323,40 @@
     <div class="chart-card">
       <div class="chart-title">Top Clicks</div>
       <div id="chart-clicks"></div>
+    </div>
+
+    <!-- Inquiries from the contact form -->
+    <div class="chart-card full" id="inquiries-card">
+      <div class="card-head">
+        <div class="chart-title" id="inq-title">Inquiries</div>
+        <label class="inq-handled"><input type="checkbox" id="inq-show-handled"> Show handled</label>
+      </div>
+      <div id="inq-body"><p class="ref-empty">Loading inquiries...</p></div>
+    </div>
+
+    <!-- Companies and corporate networks -->
+    <div class="chart-card full">
+      <div class="chart-title">Companies That Visited</div>
+      <p class="card-note">Grouped by the network a visit came from. Most people browse from home or mobile, so a company shows here only when someone visits from its office network. Security gateways such as Cato or Zscaler mean an employee of some company, not that company itself.</p>
+      <div class="net-mix" id="net-mix"></div>
+      <div class="visitor-log-wrap" style="max-height:420px;">
+        <table class="visitor-log" style="min-width:720px;">
+          <thead><tr><th>Network</th><th>Type</th><th>Visits</th><th>First</th><th>Last</th><th>Max scroll</th><th>Median engaged</th><th>Came from</th><th>Signal</th></tr></thead>
+          <tbody id="companies-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Recruiter-like visits -->
+    <div class="chart-card full">
+      <div class="chart-title">Recruiter-like Visits</div>
+      <p class="card-note">One point each for: an office network, arriving from LinkedIn or one of your application links, working hours in the visitor's own time, and reading deeply (75% scroll or a minute engaged). Likely = 3 or more points. A guess from patterns, not an identity.</p>
+      <div class="visitor-log-wrap" style="max-height:420px;">
+        <table class="visitor-log" style="min-width:720px;">
+          <thead><tr><th>Time</th><th>Location</th><th>Network</th><th>Came from</th><th>Scroll</th><th>Engaged</th><th>Signal</th></tr></thead>
+          <tbody id="recruiter-table"></tbody>
+        </table>
+      </div>
     </div>
 
     <!-- Recent Visitors Log -->
@@ -467,6 +517,8 @@
   var allVisits = [];
   var filteredVisits = [];
   var allEvents = [];
+  var allInquiries = [];
+  var inquiriesError = null;
   var visitAlias = {};
   var SECTION_ORDER = ['home', 'track-record', 'pillars', 'experience', 'references', 'projects', 'travel', 'mission', 'contact'];
   var SECTION_NAMES = { 'home': 'Home', 'track-record': 'Track record', 'pillars': 'Pillars', 'experience': 'Experience', 'references': 'References', 'projects': 'Projects', 'travel': 'Travel', 'mission': 'Mission', 'contact': 'Contact' };
@@ -497,6 +549,57 @@
     var dc = DATACENTER_ORG_RE.test(v.org || '') || /scamadviser/i.test(v.utm_medium || '');
     if (dc && !isActive(v)) return 'bot';
     return 'human';
+  }
+
+  // ── Network type: what kind of network a visit came from (org level only) ──
+  // Security gateways route an office's traffic, so the org is the vendor, not the employer.
+  var GATEWAY_ORG_RE = /cato networks|zscaler|netskope|palo alto networks|forcepoint|menlo security|iboss|cisco umbrella|opendns|skyhigh|island technology/i;
+  var MOBILE_ORG_RE = /pelephone|wecom mobile|golan telecom|hot mobile|012 mobile|rami levy|webbing|t-mobile|mobile/i;
+  var ISP_ORG_RE = /cellcom|bezeq|hot-net|hot net|netvision|xfone|telzar|partner communications|^01 |\b01[2-9]\b|abuse|spot-net|exelera|comcast|rcn|frontier|cox communications|charter|spectrum|verizon|at&t|bell canada|british telecom|bluewin|orange|vodafone|telefonica|otenet|digi romania|korea telecom|tot public|broadband|bharti airtel|telecom|telekom|communications|cable|connect northwest|skyway west|smartnet|arabian internet|internet services|national communications/i;
+  var HOSTING_ORG_RE = /cogent|arelion|hivelocity|ultahost|logicweb|galaxyvisions|nuxoa|31173 services|aventice|ace data centers|internet utilities|commercial internet exchange|web objects|solid seattle|african network information|facebook|data cent|hosting|server|cloud/i;
+  var NET_LABELS = { company: 'Company', gateway: 'Office via gateway', isp: 'Home ISP', mobile: 'Mobile', hosting: 'Data center', unknown: 'Unknown' };
+
+  function networkType(org) {
+    var o = (org || '').trim();
+    if (!o) return 'unknown';
+    if (GATEWAY_ORG_RE.test(o)) return 'gateway';
+    if (DATACENTER_ORG_RE.test(o) || HOSTING_ORG_RE.test(o)) return 'hosting';
+    if (MOBILE_ORG_RE.test(o)) return 'mobile';
+    if (ISP_ORG_RE.test(o)) return 'isp';
+    return 'company';
+  }
+
+  function cameFrom(v) {
+    if (v.utm_campaign) return 'Link: ' + v.utm_campaign;
+    if (/linkedin/i.test(v.utm_source || '') || /linkedin|lnkd\.in/i.test(v.referrer || '')) return 'LinkedIn';
+    if (v.referrer) { try { return new URL(v.referrer).hostname.replace(/^www\./, ''); } catch (_) { return 'Other'; } }
+    return 'Direct';
+  }
+
+  // Working hours in the visitor's own clock. Israel works Sunday to Thursday.
+  function inWorkHours(v) {
+    if (v.visit_hour == null || v.visit_weekday == null) return false;
+    var h = v.visit_hour, d = v.visit_weekday;
+    var il = /jerusalem|tel_aviv/i.test(v.timezone || '');
+    var workday = il ? d >= 0 && d <= 4 : d >= 1 && d <= 5;
+    return workday && h >= 8 && h < 19;
+  }
+
+  function recruiterSignal(v) {
+    var why = [];
+    var net = networkType(v.org);
+    if (net === 'company' || net === 'gateway') why.push('office network');
+    var src = cameFrom(v);
+    if (src === 'LinkedIn' || src.indexOf('Link: ') === 0) why.push(src === 'LinkedIn' ? 'from LinkedIn' : 'application link');
+    if (inWorkHours(v)) why.push('work hours');
+    if ((v.scroll_depth || 0) >= 75 || engagedSeconds(v) >= 60) why.push('read deeply');
+    return { score: why.length, why: why, level: why.length >= 3 ? 'likely' : why.length === 2 ? 'maybe' : '' };
+  }
+
+  function signalBadge(sig) {
+    if (!sig.level) return '';
+    return '<span class="signal signal-' + sig.level + '">' + (sig.level === 'likely' ? 'Likely recruiter' : 'Possible') + '</span>' +
+      '<span class="signal-why">' + escHtml(sig.why.join(', ')) + '</span>';
   }
 
   function engagedSeconds(v) { return v.focused_time_s || v.time_spent_s || 0; }
@@ -579,15 +682,26 @@
     } catch (_) { return all; }
   }
 
+  // Contact form submissions (owner-only read). A failure here must not stop the dashboard.
+  async function fetchInquiries() {
+    try {
+      var r = await sb.from('inquiries').select('id,created_at,type,email,name,company_role,jd_link,message,handled')
+        .order('created_at', { ascending: false }).limit(500);
+      if (r.error) { inquiriesError = r.error.message; return []; }
+      return r.data || [];
+    } catch (e) { inquiriesError = String(e && e.message || e); return []; }
+  }
+
   // ── Load Data ──
   async function loadData() {
     if (SUPABASE_URL === 'YOUR_SUPABASE_URL') {
       document.getElementById('dashboard').innerHTML = '<div class="dash-loading">Configure SUPABASE_URL and SUPABASE_KEY in dashboard.html and analytics.js to see data.</div>';
       return;
     }
-    var both = await Promise.all([fetchAllVisits(), fetchAllEvents()]);
+    var both = await Promise.all([fetchAllVisits(), fetchAllEvents(), fetchInquiries()]);
     var result = both[0];
     allEvents = both[1] || [];
+    allInquiries = both[2] || [];
     if (result.error || !result.data) {
       var box = document.createElement('div');
       box.className = 'dash-loading';
@@ -604,6 +718,8 @@
     bindFilter();
     bindTraffic();
     bindUtmBuilder();
+    bindInquiries();
+    renderInquiries();
     bindBlockIp();
     renderBlockedList();
   }
@@ -786,6 +902,7 @@
     renderKPIs();
     renderTimeline(timelineState.days, timelineState.metric);
     renderEvents();
+    renderCompanies();
     renderVisitorMap();
     renderVisitorLog();
     renderCountries();
@@ -1375,6 +1492,132 @@
         (c.target ? '<span class="click-target">' + escHtml(c.target) + '</span>' : '') +
         '</span><span class="ref-count" title="Visits that clicked">' + c.n + '</span></li>';
     }).join('') + '</ul>';
+  }
+
+  // ── Companies and recruiter-like visits ──
+  function renderCompanies() {
+    var mixEl = document.getElementById('net-mix');
+    var tbody = document.getElementById('companies-table');
+    var rtbody = document.getElementById('recruiter-table');
+    if (!mixEl || !tbody || !rtbody) return;
+
+    var mix = {};
+    filteredVisits.forEach(function (v) { var t = networkType(v.org); mix[t] = (mix[t] || 0) + 1; });
+    mixEl.innerHTML = ['isp', 'mobile', 'company', 'gateway', 'hosting', 'unknown'].filter(function (t) { return mix[t]; })
+      .map(function (t) { return '<span class="net-chip">' + NET_LABELS[t] + '<b>' + mix[t] + '</b></span>'; }).join('');
+
+    var orgs = {};
+    filteredVisits.forEach(function (v) {
+      var t = networkType(v.org);
+      if (t !== 'company' && t !== 'gateway') return;
+      var o = orgs[v.org] = orgs[v.org] || { org: v.org, type: t, visits: [], sources: {} };
+      o.visits.push(v);
+      o.sources[cameFrom(v)] = true;
+    });
+    var list = Object.values(orgs).map(function (o) {
+      var times = o.visits.map(function (v) { return v.visited_at || ''; }).sort();
+      o.first = times[0]; o.last = times[times.length - 1];
+      o.scroll = o.visits.reduce(function (m, v) { return Math.max(m, v.scroll_depth || 0); }, 0);
+      o.eng = median(o.visits.map(engagedSeconds).filter(function (t) { return t > 0; }));
+      o.best = o.visits.map(recruiterSignal).sort(function (a, b) { return b.score - a.score; })[0];
+      return o;
+    }).sort(function (a, b) { return b.best.score - a.best.score || (b.last || '').localeCompare(a.last || ''); });
+
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="9" class="ref-empty">No visits from company networks in this view yet.</td></tr>';
+    } else {
+      tbody.innerHTML = list.map(function (o) {
+        return '<tr><td>' + escHtml(o.org) + '</td><td>' + NET_LABELS[o.type] + '</td><td>' + o.visits.length + '</td>' +
+          '<td>' + escHtml((o.first || '').slice(0, 10)) + '</td><td>' + escHtml((o.last || '').slice(0, 10)) + '</td>' +
+          '<td>' + o.scroll + '%</td><td>' + (o.eng ? formatDuration(o.eng) : '-') + '</td>' +
+          '<td>' + escHtml(Object.keys(o.sources).join(', ')) + '</td><td>' + signalBadge(o.best) + '</td></tr>';
+      }).join('');
+    }
+
+    var leads = filteredVisits.map(function (v) { return { v: v, sig: recruiterSignal(v) }; })
+      .filter(function (x) { return x.sig.score >= 3; })
+      .sort(function (a, b) { return (b.v.visited_at || '').localeCompare(a.v.visited_at || ''); })
+      .slice(0, 25);
+    if (!leads.length) {
+      rtbody.innerHTML = '<tr><td colspan="7" class="ref-empty">No visits with 3 or more signals in this view.</td></tr>';
+      return;
+    }
+    rtbody.innerHTML = leads.map(function (x) {
+      var v = x.v;
+      var loc = [v.city, v.country].filter(Boolean).join(', ');
+      return '<tr><td>' + escHtml(formatTime(v.visited_at)) + '</td><td>' + escHtml(loc || '-') + '</td>' +
+        '<td>' + escHtml(v.org || '-') + '<span class="signal-why">' + NET_LABELS[networkType(v.org)] + '</span></td>' +
+        '<td>' + escHtml(cameFrom(v)) + '</td><td>' + (v.scroll_depth || 0) + '%</td>' +
+        '<td>' + (engagedSeconds(v) ? formatDuration(engagedSeconds(v)) : '-') + '</td><td>' + signalBadge(x.sig) + '</td></tr>';
+    }).join('');
+  }
+
+  // ── Inquiries ──
+  function safeLink(url) {
+    try {
+      var u = new URL(url);
+      if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+      return '<a href="' + escHtml(u.href) + '" target="_blank" rel="noopener noreferrer nofollow">' + escHtml(u.hostname.replace(/^www\./, '')) + '</a>';
+    } catch (_) { return ''; }
+  }
+
+  function renderInquiries() {
+    var body = document.getElementById('inq-body');
+    var title = document.getElementById('inq-title');
+    if (!body) return;
+    var showHandled = document.getElementById('inq-show-handled').checked;
+    var open = allInquiries.filter(function (q) { return !q.handled; }).length;
+    title.textContent = 'Inquiries' + (allInquiries.length ? ' (' + open + ' open)' : '');
+    if (inquiriesError) {
+      body.innerHTML = '<p class="inq-error">Could not load inquiries: ' + escHtml(inquiriesError) + '</p>';
+      return;
+    }
+    var rows = allInquiries.filter(function (q) { return showHandled || !q.handled; });
+    if (!allInquiries.length) {
+      body.innerHTML = '<p class="ref-empty">No inquiries yet. Submissions from the contact form on the site show here.</p>';
+      return;
+    }
+    if (!rows.length) {
+      body.innerHTML = '<p class="ref-empty">All inquiries are handled. Tick Show handled to see them.</p>';
+      return;
+    }
+    body.innerHTML = '<div class="visitor-log-wrap" style="max-height:480px;"><table class="visitor-log" style="min-width:760px;">' +
+      '<thead><tr><th>Received</th><th>Type</th><th>From</th><th>Company / role</th><th>Job post</th><th>Message</th><th>Handled</th></tr></thead><tbody>' +
+      rows.map(function (q) {
+        var msg = q.message || '';
+        var msgHtml = msg.length > 140
+          ? '<details><summary>' + escHtml(msg.slice(0, 140)) + '...</summary>' + escHtml(msg.slice(140)) + '</details>'
+          : escHtml(msg || '-');
+        var mail = q.email ? '<a href="mailto:' + encodeURIComponent(q.email).replace(/%40/g, '@') + '">' + escHtml(q.email) + '</a>' : '-';
+        return '<tr class="inq-row' + (q.handled ? ' done' : '') + '">' +
+          '<td>' + escHtml(formatTime(q.created_at)) + '</td>' +
+          '<td>' + (q.type === 'resume_request' ? 'Resume request' : 'Message') + '</td>' +
+          '<td>' + escHtml(q.name || '') + (q.name ? '<br>' : '') + mail + '</td>' +
+          '<td>' + escHtml(q.company_role || '-') + '</td>' +
+          '<td>' + (safeLink(q.jd_link || '') || '-') + '</td>' +
+          '<td class="inq-msg">' + msgHtml + '</td>' +
+          '<td><label class="inq-handled"><input type="checkbox" data-inq="' + escHtml(q.id) + '"' + (q.handled ? ' checked' : '') + '> Handled</label></td></tr>';
+      }).join('') + '</tbody></table></div><p class="inq-error" id="inq-msg" aria-live="polite"></p>';
+  }
+
+  function bindInquiries() {
+    document.getElementById('inq-show-handled').addEventListener('change', renderInquiries);
+    document.getElementById('inq-body').addEventListener('change', async function (e) {
+      var box = e.target;
+      if (!box.dataset || !box.dataset.inq) return;
+      var id = box.dataset.inq, want = box.checked;
+      box.disabled = true;
+      var r = await sb.from('inquiries').update({ handled: want }).eq('id', id).select('id');
+      // RLS returns no rows instead of an error when the update is not allowed
+      if (r.error || !r.data || !r.data.length) {
+        box.checked = !want; box.disabled = false;
+        var m = document.getElementById('inq-msg');
+        if (m) m.textContent = 'Could not save. Sign in again and retry.';
+        return;
+      }
+      allInquiries.forEach(function (q) { if (q.id === id) q.handled = want; });
+      renderInquiries();
+    });
   }
 
   // ── Donut Chart ──
