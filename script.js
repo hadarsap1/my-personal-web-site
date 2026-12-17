@@ -1,3 +1,5 @@
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 // ===================================================================
 // TRAVEL MAP - Built with D3.js (SVG). No tile/marker alignment issues.
 // ===================================================================
@@ -91,7 +93,7 @@ function initD3Map() {
   zoom = d3.zoom()
     .scaleExtent([1, 8])
     .filter((event) => {
-      if (event.type === 'wheel') return !event.ctrlKey;
+      if (event.type === 'wheel') return event.ctrlKey || event.metaKey;
       if (event.type === 'touchstart') return event.touches && event.touches.length >= 2;
       // mousedown, dblclick, etc. on desktop
       return !event.ctrlKey && !event.button;
@@ -341,53 +343,100 @@ document.querySelectorAll('.fade-in:not(.bento-card)').forEach((el) => {
   observer.observe(el);
 });
 
-// Active nav state — threshold 0 + rootMargin so tall sections register on mobile too
-const navLinksAll = document.querySelectorAll('.nav-link, .mobile-nav-link');
-const sections = document.querySelectorAll('section[id]');
-const navObserver = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        const id = entry.target.getAttribute('id');
-        document.querySelectorAll('.nav-link').forEach((link) => {
-          const isActive = link.getAttribute('href') === `#${id}`;
-          link.classList.toggle('nav-active', isActive);
-          if (isActive) {
-            link.setAttribute('aria-current', 'location');
-          } else {
-            link.removeAttribute('aria-current');
-          }
-        });
-      }
-    });
-  },
-  { threshold: 0, rootMargin: '-80px 0px -60% 0px' }
+// Active nav state: the section under the nav wins; at the page bottom, the last one.
+// Sections without their own link light up the nearest link above them.
+const sections = Array.from(document.querySelectorAll('section[id]'));
+const navCta = document.getElementById('nav-cta');
+const linkTargets = new Set(
+  Array.from(document.querySelectorAll('.nav-link, .mobile-nav-link'))
+    .map((a) => a.getAttribute('href'))
+    .filter((h) => h && h.startsWith('#'))
+    .map((h) => h.slice(1))
 );
-sections.forEach((section) => navObserver.observe(section));
+let currentNavId = null;
+function setActiveNav(id) {
+  if (id === currentNavId) return;
+  currentNavId = id;
+  document.querySelectorAll('.nav-link, .mobile-nav-link').forEach((link) => {
+    const isActive = link.getAttribute('href') === '#' + id;
+    if (link.classList.contains('nav-link')) link.classList.toggle('nav-active', isActive);
+    if (isActive) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+  if (navCta) {
+    if (id === 'contact') navCta.setAttribute('aria-current', 'location');
+    else navCta.removeAttribute('aria-current');
+  }
+}
+function updateActiveNav() {
+  const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+  let activeId = null;
+  if (atBottom && sections.length) {
+    activeId = sections[sections.length - 1].id;
+  } else {
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top <= 120) {
+        if (linkTargets.has(section.id)) activeId = section.id;
+      } else break;
+    }
+  }
+  setActiveNav(activeId || 'home');
+}
+let navTicking = false;
+window.addEventListener('scroll', () => {
+  if (!navTicking) {
+    navTicking = true;
+    requestAnimationFrame(() => { navTicking = false; updateActiveNav(); });
+  }
+}, { passive: true });
+window.addEventListener('load', updateActiveNav);
+updateActiveNav();
 
 // Mobile menu
 const mobileToggle = document.getElementById('mobile-toggle');
 const mobileMenu = document.getElementById('mobile-menu');
 
+function setMobileMenu(open) {
+  if (!mobileToggle || !mobileMenu) return;
+  mobileMenu.classList.toggle('hidden', !open);
+  mobileToggle.setAttribute('aria-expanded', String(open));
+  mobileToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+}
+
 if (mobileToggle && mobileMenu) {
   mobileToggle.addEventListener('click', () => {
-    const isOpen = mobileMenu.classList.toggle('hidden') === false;
-    mobileToggle.setAttribute('aria-expanded', String(isOpen));
-    mobileToggle.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
+    setMobileMenu(mobileMenu.classList.contains('hidden'));
   });
 }
 
 // Smooth scroll + close mobile menu
 // Content above a target can grow during the scroll (lazy map, images),
 // so check once the scroll ends and correct if the target drifted.
+let settleTimer = null;
 function scrollToSettled(target) {
-  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  setTimeout(() => {
+  // Reveal what is about to come into view, so the visitor never lands on a blank section
+  const section = target.closest('section') || target;
+  section.querySelectorAll('.fade-in, .section-reveal').forEach((el) => el.classList.add('visible'));
+
+  const behavior = prefersReducedMotion ? 'auto' : 'smooth';
+  target.scrollIntoView({ behavior, block: 'start' });
+
+  // Content above can still grow (map, list, images). Re-check every 400ms
+  // for up to 3s, and stop as soon as the visitor scrolls on their own.
+  clearInterval(settleTimer);
+  const startedAt = Date.now();
+  const stop = () => {
+    clearInterval(settleTimer);
+    ['wheel', 'touchstart', 'keydown'].forEach((t) => window.removeEventListener(t, stop));
+  };
+  ['wheel', 'touchstart', 'keydown'].forEach((t) => window.addEventListener(t, stop, { passive: true }));
+  settleTimer = setInterval(() => {
     const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
     if (Math.abs(target.getBoundingClientRect().top - margin) > 40) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      target.scrollIntoView({ behavior, block: 'start' });
     }
-  }, 900);
+    if (Date.now() - startedAt > 3000) stop();
+  }, 400);
 }
 
 if (location.hash.length > 1) {
@@ -408,10 +457,7 @@ document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
       if (target) scrollToSettled(target);
     }
     // Close mobile menu
-    if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
-      mobileMenu.classList.add('hidden');
-      if (mobileToggle) mobileToggle.setAttribute('aria-expanded', 'false');
-    }
+    if (mobileMenu && !mobileMenu.classList.contains('hidden')) setMobileMenu(false);
   });
 });
 
@@ -480,6 +526,22 @@ function initInquiryForm() {
   const btnLabel = document.getElementById('inquiry-btn-label');
   const status = document.getElementById('inquiry-status');
   const intentBtns = form.querySelectorAll('.inquiry-intent');
+  const jdWrap = document.getElementById('inq-jd-wrap');
+  const companyLabel = form.querySelector('label[for="inq-company"]');
+  const messageLabel = document.getElementById('inq-message-label');
+
+  function setError(input, show) {
+    const err = document.getElementById(input.id + '-err');
+    if (err) err.hidden = !show;
+    if (show) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  }
+  function clearErrors() {
+    [emailInput, companyInput, messageInput].forEach((i) => setError(i, false));
+  }
+  [emailInput, companyInput, messageInput].forEach((i) =>
+    i.addEventListener('input', () => setError(i, false))
+  );
 
   let intent = 'resume_request';
 
@@ -491,11 +553,10 @@ function initInquiryForm() {
       x.setAttribute('aria-pressed', String(active));
     });
     const isResume = intent === 'resume_request';
-    jdInput.hidden = !isResume;
-    companyInput.placeholder = isResume
-      ? 'Company & role (e.g. Acme — Head of Product)'
-      : 'Company & role (optional)';
-    messageInput.placeholder = isResume ? 'Anything I should know? (optional)' : 'Your message';
+    jdWrap.hidden = !isResume;
+    companyLabel.textContent = isResume ? 'Company and role' : 'Company and role (optional)';
+    messageLabel.textContent = isResume ? 'Anything I should know? (optional)' : 'Your message';
+    clearErrors();
     btnLabel.textContent = isResume ? 'Request tailored resume' : 'Send message';
     hideStatus();
   }));
@@ -525,18 +586,25 @@ function initInquiryForm() {
     e.preventDefault();
     hideStatus();
 
+    clearErrors();
     const email = emailInput.value.trim();
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { emailInput.focus(); return; }
     const isResume = intent === 'resume_request';
     const company = companyInput.value.trim();
     const message = messageInput.value.trim();
-    if (isResume && !company) { companyInput.focus(); return; }
-    if (!isResume && !message) { messageInput.focus(); return; }
+    const bad = [];
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) bad.push(emailInput);
+    if (isResume && !company) bad.push(companyInput);
+    if (!isResume && !message) bad.push(messageInput);
+    if (bad.length) {
+      bad.forEach((i) => setError(i, true));
+      bad[0].focus();
+      return;
+    }
 
     // Honeypot filled = bot. Pretend success, store nothing.
     if (honeypot.value) {
       form.reset();
-      showStatus(isResume ? 'Got it — a tailored resume is on its way within 24 hours.' : 'Message sent. I reply within 24 hours.', true);
+      showStatus(isResume ? 'Got it. A tailored resume is on its way within 24 hours.' : 'Message sent. I reply within 24 hours.', true);
       return;
     }
 
@@ -561,7 +629,7 @@ function initInquiryForm() {
       });
       if (!r.ok) throw new Error('insert failed');
       form.reset();
-      showStatus(isResume ? 'Got it — a tailored resume is on its way within 24 hours.' : 'Message sent. I reply within 24 hours.', true);
+      showStatus(isResume ? 'Got it. A tailored resume is on its way within 24 hours.' : 'Message sent. I reply within 24 hours.', true);
     } catch (_) {
       // Keep what the visitor typed: prefill the email so the inquiry isn't lost
       const lines = [
@@ -642,7 +710,7 @@ function initTerminal() {
     { text: 'Loading career context...', cls: 'dim' },
     { text: '[OK] Product strategy aligned with business KPIs', cls: 'ok' },
     { text: '[OK] Cross-functional teams led across 4 continents', cls: 'ok' },
-    { text: '[OK] 0-to-1 AI products shipped — 3 times', cls: 'ok' },
+    { text: '[OK] 0-to-1 AI products shipped, 3 times', cls: 'ok' },
     { text: '[OK] Enterprise scale + startup speed unlocked', cls: 'ok' },
     { text: '[OK] BI pipelines cut reporting time by 90%', cls: 'ok' },
     { text: 'Ready to build from within.', cls: 'accent' },
@@ -652,6 +720,16 @@ function initTerminal() {
   function runTerminal() {
     if (hasRun) return;
     hasRun = true;
+    if (prefersReducedMotion) {
+      cmdEl.textContent = COMMAND;
+      OUTPUT_LINES.forEach((line) => {
+        const div = document.createElement('div');
+        div.className = 'terminal-output-line terminal-line-' + line.cls;
+        div.textContent = line.text;
+        outputEl.appendChild(div);
+      });
+      return;
+    }
     caretEl.classList.add('no-blink');
     let i = 0;
     const typeInterval = setInterval(() => {
@@ -679,7 +757,7 @@ function initTerminal() {
     }, 42);
   }
 
-  setTimeout(runTerminal, 1800);
+  setTimeout(runTerminal, prefersReducedMotion ? 0 : 500);
   const terminalCard = document.getElementById('hero-terminal');
   if (terminalCard) terminalCard.addEventListener('click', runTerminal);
 }
@@ -688,13 +766,12 @@ initTerminal();
 // ===================================================================
 // COUNT-UP ANIMATION
 // ===================================================================
-const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function animateCountUp(el, target, suffix, duration) {
   if (prefersReducedMotion) { el.textContent = target + suffix; return; }
   const start = performance.now();
   function update(now) {
-    const progress = Math.min((now - start) / duration, 1);
+    const progress = Math.max(0, Math.min((now - start) / duration, 1));
     const eased = 1 - Math.pow(1 - progress, 3);
     el.textContent = Math.round(eased * target) + suffix;
     if (progress < 1) requestAnimationFrame(update);
@@ -742,6 +819,15 @@ function initGitLog() {
   const glObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
+      if (prefersReducedMotion) {
+        commits.forEach((commit, i) => {
+          commit.classList.add('gl-visible');
+          const detail = document.getElementById('gitlog-detail-' + i);
+          if (detail) detail.classList.add('open');
+        });
+        glObserver.disconnect();
+        return;
+      }
       commits.forEach((commit, i) => {
         setTimeout(() => {
           commit.classList.add('gl-visible');
@@ -771,7 +857,8 @@ function initApiCard() {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
       lines.forEach((line, i) => {
-        setTimeout(() => line.classList.add('al-visible'), 80 + i * 90);
+        if (prefersReducedMotion) line.classList.add('al-visible');
+        else setTimeout(() => line.classList.add('al-visible'), 80 + i * 90);
       });
       apiObserver.disconnect();
     });
@@ -803,10 +890,21 @@ initApiCard();
 
   apply(document.documentElement.classList.contains('dark') ? 'dark' : 'light');
 
+  const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
   btn.addEventListener('click', () => {
     const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
     apply(next);
-    try { localStorage.setItem('theme', next); } catch (e) {}
+    try {
+      const system = systemDark.matches ? 'dark' : 'light';
+      if (next === system) localStorage.removeItem('theme');
+      else localStorage.setItem('theme', next);
+    } catch (e) {}
+  });
+  // With no stored choice, follow the system when it switches (e.g. at sunset)
+  systemDark.addEventListener('change', (e) => {
+    let saved = null;
+    try { saved = localStorage.getItem('theme'); } catch (_) {}
+    if (!saved && !new URLSearchParams(location.search).get('theme')) apply(e.matches ? 'dark' : 'light');
   });
 })();
 
