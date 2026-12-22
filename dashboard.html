@@ -1474,6 +1474,19 @@
         '<div class="funnel-track"><div class="funnel-bar" style="width:' + pct + '%;background:var(--color-cyan)"></div></div>' +
         '<span class="funnel-num">' + pct + '%</span></div>';
     });
+    // Case studies and /now report themselves as "page:/path"
+    var pages = {};
+    Object.values(byVisit).forEach(function (b) {
+      Object.keys(b.sections).forEach(function (n) { if (n.indexOf('page:') === 0) pages[n] = true; });
+    });
+    Object.keys(pages).sort().forEach(function (id) {
+      var n = countWhere(function (b) { return b.sections[id]; });
+      var pct = Math.round(n / total * 100);
+      sHtml += '<div class="funnel-row" style="grid-template-columns:110px 1fr 70px;" title="' + escHtml(id.slice(5)) + '">' +
+        '<span class="funnel-label">' + escHtml(id.slice(5).split('/').pop()) + '</span>' +
+        '<div class="funnel-track"><div class="funnel-bar" style="width:' + pct + '%"></div></div>' +
+        '<span class="funnel-num">' + n + '<small>' + pct + '%</small></span></div>';
+    });
     secEl.innerHTML = sHtml + '</div>';
 
     // Top clicks: count each visit once per link or button

@@ -218,6 +218,26 @@
     } catch (_) { /* analytics must never break the site */ }
   }
 
+  // One visit can span several pages, and the RPC overwrites the row. So totals are
+  // kept per visit in localStorage, and each page adds only what is new since its last save.
+  var saved = { time: 0, clicks: 0, focused: 0 };
+  function addToTotals(time, clicks, focused) {
+    var t = null;
+    try { t = JSON.parse(localStorage.getItem('_v_eng')); } catch (_) {}
+    if (!t || t.id !== visitId) t = { id: visitId, time: 0, scroll: 0, clicks: 0, focused: 0 };
+    t.time += Math.max(0, time - saved.time);
+    t.clicks += Math.max(0, clicks - saved.clicks);
+    t.focused += Math.max(0, focused - saved.focused);
+    t.scroll = Math.max(t.scroll, maxScrollDepth);
+    saved = { time: time, clicks: clicks, focused: focused };
+    try { localStorage.setItem('_v_eng', JSON.stringify(t)); } catch (_) {}
+    return t;
+  }
+  // Back/forward cache: time spent on other pages must not count for this one
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) saved.time = Math.round((Date.now() - startTime) / 1000);
+  });
+
   // ── Update engagement data on leave (via security-definer RPC) ──
   function updateEngagement() {
     if (!visitId) return;
@@ -227,16 +247,17 @@
       totalFocused += Date.now() - lastFocusAt;
     }
     var focusedSec = Math.round(totalFocused / 1000);
+    var total = addToTotals(seconds, clickCount, focusedSec);
 
     fetch(SUPABASE_URL + '/rest/v1/rpc/update_visit_engagement', {
       method: 'POST',
       headers: { ...HEADERS, 'Prefer': 'return=minimal' },
       body: JSON.stringify({
         p_id:        visitId,
-        p_time_s:    seconds,
-        p_scroll:    maxScrollDepth,
-        p_clicks:    clickCount,
-        p_focused_s: focusedSec
+        p_time_s:    total.time,
+        p_scroll:    total.scroll,
+        p_clicks:    total.clicks,
+        p_focused_s: total.focused
       }),
       keepalive: true
     });
@@ -297,6 +318,10 @@
   function setupEvents() {
     if (!EVENTS_ON) return;
     try {
+      // Pages other than home report themselves, so the dashboard can show who read them
+      var path = location.pathname.replace(/\/(index\.html)?$/, '');
+      if (path) queueEvent('section_view', 'page:' + path, null);
+
       if ('IntersectionObserver' in window) {
         var io = new IntersectionObserver(function (entries) {
           entries.forEach(function (en) {

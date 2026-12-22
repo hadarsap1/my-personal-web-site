@@ -330,7 +330,7 @@ p {
   align-items: center;
   padding: 0.3rem 0.75rem;
   border-radius: 9999px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.01em;
 }
@@ -822,7 +822,7 @@ html.dark .passport-card::after {
 
 .location-insight-label {
   font-size: 0.75rem;
-  color: #0d9488;
+  color: #0f766e;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.07em;
@@ -951,7 +951,7 @@ html.dark .passport-card::after {
 
 .terminal-filename {
   font-size: 0.75rem;
-  color: #6b7280;
+  color: #9ca3af;
   margin: 0 auto;
   letter-spacing: 0.02em;
 }
@@ -1011,7 +1011,7 @@ html.dark .passport-card::after {
   white-space: pre;
 }
 
-.terminal-line-dim   { color: #6b7280; }
+.terminal-line-dim   { color: #9ca3af; }
 .terminal-line-ok    { color: #22c55e; }
 .terminal-line-accent { color: #22d3ee; font-weight: 600; }
 
@@ -1092,7 +1092,7 @@ html.dark .passport-card::after {
 
 .gitlog-title {
   font-size: 0.75rem;
-  color: #6b7280;
+  color: #9ca3af;
   letter-spacing: 0.02em;
 }
 
@@ -1211,11 +1211,11 @@ html.dark .passport-card::after {
   flex-wrap: wrap;
 }
 
-.gitlog-author { font-size: 0.74rem; color: #9ca3af; }
-.gitlog-date   { font-size: 0.74rem; color: #6b7280; }
+.gitlog-author { font-size: 0.75rem; color: #9ca3af; }
+.gitlog-date   { font-size: 0.75rem; color: #9ca3af; }
 
 .gitlog-company {
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   color: #2dd4bf;
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -1291,7 +1291,7 @@ html.dark .passport-card::after {
 }
 
 .api-endpoint {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: #e6edf3;
   flex: 1;
 }
@@ -1360,11 +1360,11 @@ html.dark .passport-card::after {
    ========================================================================== */
 
 .logos-eyebrow {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #9ca3af;
+  color: #6b7280;
   text-align: center;
   margin-bottom: 1rem;
   padding: 0 1rem;
@@ -1431,7 +1431,7 @@ html.dark .passport-card::after {
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #0d9488;
+  color: #0f766e;
   background: rgba(13, 148, 136, 0.07);
   border: 1px solid rgba(13, 148, 136, 0.18);
   border-radius: 99px;
@@ -1666,12 +1666,12 @@ html.dark nav a[href="#"][class*="font-black"] { color: #f9fafb; }
 html.dark nav .text-\[\#111827\] { color: #f9fafb !important; }
 
 /* "Get in Touch" pill */
-html.dark nav a[href="#contact"] {
+html.dark #nav-cta {
   background: #f9fafb !important;
   color: #0a0e1a !important;
 }
 
-html.dark nav a[href="#contact"]:hover {
+html.dark #nav-cta:hover {
   background: #e5e7eb !important;
 }
 
@@ -1763,7 +1763,7 @@ html.dark .text-\[\#6b7280\] { color: #9ca3af !important; }
 
 /* Common bg colors used inline */
 html.dark .bg-\[\#f8f9fa\] { background: #0a0e1a !important; }
-html.dark .bg-\[#f9fafb\] { background: #0a0e1a !important; }
+html.dark .bg-\[\#f9fafb\] { background: #0a0e1a !important; }
 html.dark .bg-\[\#fafafa\] { background: rgba(31, 41, 55, 0.4) !important; }
 html.dark .border-\[\#e5e7eb\] { border-color: rgba(255, 255, 255, 0.08) !important; }
 html.dark .border-\[\#f3f4f6\] { border-color: rgba(255, 255, 255, 0.06) !important; }
@@ -1842,9 +1842,10 @@ html.dark .adventure-overlay {
 }
 
 /* Logo strip */
-html.dark .logos-eyebrow { color: #6b7280; }
+html.dark .logos-eyebrow { color: #9ca3af; }
 
-html.dark .logo-img { opacity: 0.7; }
+/* One light tone: navy and black logos vanish on the dark background */
+html.dark .logo-img { filter: brightness(0) invert(1); opacity: 0.7; }
 html.dark .logo-item:hover .logo-img { opacity: 1; }
 
 /* Passport sidebar */
@@ -1863,6 +1864,7 @@ html.dark .location-item.active {
 
 html.dark .location-name { color: #d1d5db; }
 html.dark .location-cities { color: #9ca3af; }
+html.dark .location-insight-label { color: #2dd4bf; }
 
 html.dark .passport-card::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.1);
@@ -2050,4 +2052,20 @@ section[id] { scroll-margin-top: 96px; }
 html.dark .mobile-nav-link[aria-current="location"] {
   color: #f9fafb !important;
   background: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Dark mode: tag pills and tinted labels used across pages */
+html.dark .bg-\[\#f3f4f6\] { background: rgba(255, 255, 255, 0.06) !important; }
+html.dark .bg-\[\#f0fdfa\] { background: rgba(13, 148, 136, 0.12) !important; }
+html.dark .border-\[\#ccfbf1\] { border-color: rgba(45, 212, 191, 0.25) !important; }
+html.dark .text-\[\#0d9488\] { color: #2dd4bf; }
+html.dark .text-emerald-700 { color: #6ee7b7; }
+html.dark .text-teal-700 { color: #2dd4bf; }
+html.dark .text-amber-700 { color: #fcd34d; }
+html.dark .text-\[\#0a66c2\] { color: #70b5f9; }
+
+/* Mobile terminal: wrap long lines instead of cutting them off */
+@media (max-width: 640px) {
+  .terminal-output-line { white-space: pre-wrap; padding-left: 1.25em; text-indent: -1.25em; }
+  .terminal-body { min-height: 18.5rem; }
 }

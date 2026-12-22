@@ -810,8 +810,9 @@ function initGitLog() {
         commit.setAttribute('aria-expanded', String(isOpen));
       }
     };
-    commit.addEventListener('click', toggle);
+    commit.addEventListener('click', (e) => { if (!e.target.closest('a')) toggle(); });
     commit.addEventListener('keydown', (e) => {
+      if (e.target.closest('a')) return;
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
     });
   });
@@ -825,6 +826,7 @@ function initGitLog() {
           commit.classList.add('gl-visible');
           const detail = document.getElementById('gitlog-detail-' + i);
           if (detail) detail.classList.add('open');
+          commit.setAttribute('aria-expanded', 'true');
         });
         glObserver.disconnect();
         return;
@@ -835,6 +837,7 @@ function initGitLog() {
           setTimeout(() => {
             const detail = document.getElementById('gitlog-detail-' + i);
             if (detail) detail.classList.add('open');
+            commit.setAttribute('aria-expanded', 'true');
           }, 320);
         }, i * 280);
       });

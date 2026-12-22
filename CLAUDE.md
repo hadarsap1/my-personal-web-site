@@ -10,6 +10,7 @@ Static portfolio site. No build tools, no bundler. Tailwind CSS via pinned CDN (
 | `style.css` | ~1930 | Custom CSS — bento cards, D3 map, animations, dark mode | `.bento-card`, `.gitlog-card`, `.terminal-card`, `.api-card`, D3 map styles, `.fade-in`, `.section-reveal`, dark-mode selectors `html.dark ...` |
 | `script.js` | ~737 | D3 travel map, scroll animations, terminal, git-log, API card, theme toggle, pillar tabs | `cities` array (lines 6–32), `insightGroups` (34–47), `initD3Map()`, `initTerminal()`, `initGitLog()`, `initApiCard()`, `initThemeToggle()`, `initPillarTabs()` |
 | `analytics.js` | ~248 | Visitor tracking via Supabase REST API (no SDK) | `init()` inserts visit row; `updateEngagement()` patches on leave; geo via `ipwho.is` → `ipapi.co`; salted SHA-256 ip_hash; Supabase table: `visits` |
+| `subpage.js` | ~35 | Theme toggle + mobile menu for `/now` and the case studies | Those pages also load `analytics.js`; each reports a `page:/path` section_view |
 | `dashboard.html` | ~1350 | Private analytics dashboard | Supabase magic-link sign-in (RLS: owner email only), paged reads of `visits`, D3.js charts |
 | `404.html` | — | GitHub Pages custom 404 | Auto-served by GitHub Pages for missing routes |
 | `now/index.html` | — | /now page (what I'm doing now) | Standalone page, shares `style.css` |
