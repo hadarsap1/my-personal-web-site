@@ -39,6 +39,7 @@ jobs:
             https://hadarsap.online/
             https://hadarsap.online/now
             https://hadarsap.online/projects/property-landing-builder
+          runs: 3
           budgetPath: ./.github/lighthouse/budgets.json
           uploadArtifacts: true
           temporaryPublicStorage: true

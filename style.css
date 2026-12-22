@@ -4,6 +4,48 @@
    All color / spacing defaults handled by Tailwind.
    ========================================================================== */
 
+/* ==========================================================================
+   Fonts - self-hosted subsets (fonts/). They hold Latin letters and only the
+   weights the site uses, so check fonts/ before using a new weight or symbol.
+   ========================================================================== */
+
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/fonts/dm-sans.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('/fonts/fraunces-black.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Fraunces';
+  font-style: italic;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url('/fonts/fraunces-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono.woff2') format('woff2');
+}
+/* The large quote mark in the testimonials: one character, lighter weight */
+@font-face {
+  font-family: 'Fraunces Quote';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/fraunces-quote.woff2') format('woff2');
+}
+
 :root {
   --color-teal:        #0d9488;
   --color-teal-deep:   #0f766e;
@@ -1216,8 +1258,7 @@ html.dark .passport-card::after {
 
 .testimonial-mark {
   display: block;
-  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
-  font-variation-settings: 'opsz' 72, 'SOFT' 0, 'WONK' 0;
+  font-family: 'Fraunces Quote', Georgia, 'Times New Roman', serif;
   font-size: 5rem;
   line-height: 0.55;
   color: #d1d5db;

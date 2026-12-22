@@ -23,6 +23,7 @@ Static portfolio site. No build tools, no bundler. Tailwind CSS v3.4.17 as a pre
 | `projects/wine-tracker/index.html` | — | Wine Tracker case study | — |
 | `projects/shots/` | — | App screenshots for project cards and case studies (WebP + JPG, 1200x675) | Demo data only. Never use real accounts, names, or balances |
 | `privacy-policy.html` | — | Privacy policy (linked from contact) | — |
+| `fonts/` | — | WOFF2 subsets: Latin letters and only the weights in use (DM Sans 400-800, Fraunces 900 and italic 400-500, JetBrains Mono 400-700) | A new weight or symbol needs a new subset. Not preloaded on purpose: that delayed the hero photo |
 | `logos/` | — | SVG/PNG company logos for marquee strip | arpalus, kimberly-clark, nestle, storenext (color + mono variants) |
 | `.github/workflows/deploy.yml` | — | GitHub Pages deploy on push to `master` | — |
 | `.github/lighthouse/budgets.json` | — | Lighthouse budgets, set to the Dec 2026 baseline (~15-20% over worst measured run) to catch regressions | Home page has its own looser entry (`/$`); lower them if the site gets faster |
@@ -47,7 +48,7 @@ When adding or replacing images: produce a WebP at display resolution, keep the 
 
 ## Stack
 
-HTML5 + Tailwind CSS 3.4.17 (prebuilt `tailwind.css`) + vanilla JS. External CDN libs: D3.js v7, TopoJSON v3. Fonts: DM Sans + Fraunces + JetBrains Mono (Google Fonts). Supabase free tier for analytics (table: `visits`). Analytics uses direct REST `fetch` — no supabase-js SDK needed.
+HTML5 + Tailwind CSS 3.4.17 (prebuilt `tailwind.css`) + vanilla JS. External CDN libs: D3.js v7, TopoJSON v3. Fonts: DM Sans + Fraunces + JetBrains Mono, self-hosted subsets in `fonts/` (`@font-face` in `style.css` and `404.html`). Supabase free tier for analytics (table: `visits`). Analytics uses direct REST `fetch` — no supabase-js SDK needed.
 
 ## Design System
 
@@ -78,6 +79,7 @@ HTML5 + Tailwind CSS 3.4.17 (prebuilt `tailwind.css`) + vanilla JS. External CDN
 - **Scroll animations**: IntersectionObserver adds `.visible` to `.fade-in` / `.section-reveal` elements. They start hidden only under `html.js` (set by the first inline script), so content stays visible if JS fails.
 - **Accessibility floor**: text at least 12px (`text-xs`); small grey text on light backgrounds uses `#6b7280`, not `#9ca3af`; teal text and white-on-teal buttons use `#0f766e` for 4.5:1 contrast.
 - **Map data**: `cdn.jsdelivr.net/npm/world-atlas@2`.
+- **Back link**: `/now` and every case study start the top nav with a "Back" pill (`/` or `/#projects`), visible at all widths.
 - **Mobile nav**: `#mobile-toggle` toggles `hidden` on `#mobile-menu`.
 - **Analytics**: `analytics.js` uses plain `fetch` against Supabase REST API — no SDK. `visitId` stored in `sessionStorage`; cross-tab deduplication via `localStorage`. IP hashed with salt before storage.
 - **Responsive**: Tailwind breakpoints (`sm:`, `md:`, `lg:`). Test at 375px, 768px, 1024px, 1280px+.
