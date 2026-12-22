@@ -12,6 +12,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Two deployments run on every push, and the site can still serve the
+      # previous version when this starts. Wait until it matches the repo.
+      - name: Wait for the new version to go live
+        run: |
+          live() {
+            curl -sSfL -m 15 "https://hadarsap.online/$1" | cmp -s - "$2"
+          }
+          for i in $(seq 1 40); do
+            if live "" index.html && live now now/index.html \
+              && live projects/property-landing-builder projects/property-landing-builder/index.html \
+              && live style.css style.css && live tailwind.css tailwind.css \
+              && live script.js script.js; then
+              echo "The live site matches the repo"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::The live site still does not match the repo, so there is nothing new to measure"
+          exit 1
+
       - name: Lighthouse audit
         uses: treosh/lighthouse-ci-action@v12
         with:
