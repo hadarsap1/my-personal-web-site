@@ -2069,3 +2069,11 @@ html.dark .text-\[\#0a66c2\] { color: #70b5f9; }
   .terminal-output-line { white-space: pre-wrap; padding-left: 1.25em; text-indent: -1.25em; }
   .terminal-body { min-height: 18.5rem; }
 }
+
+/* "View as" demo on the OurTrip case study: reuses the pillar tab look */
+.viewas-btn[aria-pressed="false"] { background: transparent; color: #6b7280; border-color: #e5e7eb; }
+.viewas-btn[aria-pressed="true"] { background: #111827; color: #f9fafb; border-color: #111827; }
+html.dark .viewas-btn[aria-pressed="false"] { color: #9ca3af; border-color: rgba(255, 255, 255, 0.1); }
+html.dark .viewas-btn[aria-pressed="true"] { background: #f9fafb; color: #111827; border-color: #f9fafb; }
+.viewas-value.viewas-none { color: #b45309; }
+html.dark .viewas-none.viewas-none { color: #fcd34d !important; }

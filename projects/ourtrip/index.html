@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OurTrip - Case Study | Hadar Sapir</title>
+  <meta name="description" content="How I built one family travel app for parents, kids, and guests, where the database decides who sees what.">
+  <link rel="canonical" href="https://hadarsap.online/projects/ourtrip">
+  <meta property="og:title" content="OurTrip - Case Study | Hadar Sapir">
+  <meta property="og:description" content="How I built one family travel app for parents, kids, and guests, where the database decides who sees what.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://hadarsap.online/projects/ourtrip">
+  <meta property="og:image" content="https://hadarsap.online/og-card.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700..900;1,9..144,300..500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23111827' width='100' height='100' rx='20'/><text x='50' y='62' text-anchor='middle' fill='%230d9488' font-size='42' font-weight='700' font-family='Inter,sans-serif'>HS</text></svg>">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if ((saved || (prefersDark ? 'dark' : 'light')) === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans:  ['"DM Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            mono:  ['"JetBrains Mono"', '"SF Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "OurTrip - One Travel App, Three Audiences",
+    "description": "How I built one family travel app for parents, kids, and guests, where the database decides who sees what.",
+    "author": { "@type": "Person", "name": "Hadar Sapir", "url": "https://hadarsap.online" },
+    "publisher": { "@type": "Person", "name": "Hadar Sapir", "url": "https://hadarsap.online" },
+    "url": "https://hadarsap.online/projects/ourtrip",
+    "datePublished": "2026-12-22"
+  }
+  </script>
+  <style>
+    .prose-body p { margin-bottom: 1.25rem; font-size: 1rem; line-height: 1.8; color: #374151; }
+    .prose-body h3 { font-size: 1.1rem; font-weight: 700; color: #111827; margin: 2.25rem 0 0.75rem; }
+    html.dark .prose-body p { color: #d1d5db; }
+    html.dark .prose-body h3 { color: #f9fafb; }
+  </style>
+</head>
+<body class="bg-[#f8f9fa] font-sans text-[#374151] antialiased">
+
+  <!-- Floating Nav -->
+  <nav aria-label="Main navigation" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 w-auto max-w-[95vw]">
+    <div class="flex items-center gap-1 bg-white/60 backdrop-blur-3xl border border-white/30 rounded-full px-2 py-1.5 shadow-lg shadow-black/[0.06]">
+      <a href="/" class="font-black text-[#111827] px-3 py-1.5 text-sm tracking-tighter">HS.</a>
+      <div class="hidden md:flex items-center">
+        <a href="/#home" class="nav-link text-xs font-medium text-[#6b7280] hover:text-[#111827] px-3 py-1.5 rounded-full hover:bg-[#e5e7eb]/60 transition-all duration-200">Home</a>
+        <a href="/#experience" class="nav-link text-xs font-medium text-[#6b7280] hover:text-[#111827] px-3 py-1.5 rounded-full hover:bg-[#e5e7eb]/60 transition-all duration-200">Experience</a>
+        <a href="/#projects" class="nav-link text-xs font-medium text-[#6b7280] hover:text-[#111827] px-3 py-1.5 rounded-full hover:bg-[#e5e7eb]/60 transition-all duration-200">Projects</a>
+        <a href="/now" class="nav-link text-xs font-medium text-[#6b7280] hover:text-[#111827] px-3 py-1.5 rounded-full hover:bg-[#e5e7eb]/60 transition-all duration-200">Now</a>
+      </div>
+      <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">
+        <svg class="theme-icon-sun w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="theme-icon-moon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <a id="nav-cta" href="/#contact" class="bg-[#111827] text-[#f9fafb] text-xs font-semibold px-4 py-1.5 rounded-full hover:bg-[#1f2937] transition-colors duration-200 ml-1 whitespace-nowrap">Get in Touch</a>
+      <button class="md:hidden p-2 text-[#6b7280] hover:text-[#111827] transition-colors" id="mobile-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu Dropdown -->
+  <nav id="mobile-menu" aria-label="Mobile navigation" class="fixed top-[4.5rem] left-4 right-4 bg-white/95 backdrop-blur-3xl rounded-2xl border border-white/30 shadow-xl z-40 p-3 hidden">
+    <a href="/#home" class="mobile-nav-link block px-4 py-3 text-base text-[#374151] hover:text-[#111827] hover:bg-[#e5e7eb]/60 rounded-xl transition-colors">Home</a>
+    <a href="/#experience" class="mobile-nav-link block px-4 py-3 text-base text-[#374151] hover:text-[#111827] hover:bg-[#e5e7eb]/60 rounded-xl transition-colors">Experience</a>
+    <a href="/#references" class="mobile-nav-link block px-4 py-3 text-base text-[#374151] hover:text-[#111827] hover:bg-[#e5e7eb]/60 rounded-xl transition-colors">References</a>
+    <a href="/#projects" class="mobile-nav-link block px-4 py-3 text-base text-[#374151] hover:text-[#111827] hover:bg-[#e5e7eb]/60 rounded-xl transition-colors">Projects</a>
+    <a href="/#travel" class="mobile-nav-link block px-4 py-3 text-base text-[#374151] hover:text-[#111827] hover:bg-[#e5e7eb]/60 rounded-xl transition-colors">Travel</a>
+    <a href="/#mission" class="mobile-nav-link block px-4 py-3 text-base text-[#374151] hover:text-[#111827] hover:bg-[#e5e7eb]/60 rounded-xl transition-colors">Mission</a>
+    <a href="/now" class="mobile-nav-link block px-4 py-3 text-base text-[#374151] hover:text-[#111827] hover:bg-[#e5e7eb]/60 rounded-xl transition-colors">Now</a>
+    <a href="/#contact" class="mobile-nav-link block px-4 py-3 text-base text-[#374151] hover:text-[#111827] hover:bg-[#e5e7eb]/60 rounded-xl transition-colors">Contact</a>
+  </nav>
+
+  <main class="max-w-2xl mx-auto px-4 sm:px-6 pt-28 pb-20">
+
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="mb-8">
+      <ol class="flex items-center gap-2 text-xs text-[#6b7280]">
+        <li><a href="/" class="hover:text-[#111827] transition-colors">hadarsap.online</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href="/#projects" class="hover:text-[#111827] transition-colors">projects</a></li>
+        <li aria-hidden="true">/</li>
+        <li class="text-[#374151]" aria-current="page">ourtrip</li>
+      </ol>
+    </nav>
+
+    <!-- Header -->
+    <header class="mb-10">
+      <div class="flex items-center gap-2 mb-4">
+        <span class="text-xs font-bold tracking-[0.12em] uppercase text-[#0d9488] bg-[#f0fdfa] border border-[#ccfbf1] px-2.5 py-1 rounded-full">Case Study</span>
+        <span class="text-xs font-bold tracking-[0.12em] uppercase text-[#6b7280] px-2.5 py-1 rounded-full border border-[#e5e7eb]">2026</span>
+        <span class="text-xs font-bold tracking-[0.12em] uppercase text-teal-700 bg-teal-50 border border-teal-100 px-2.5 py-1 rounded-full">Live</span>
+      </div>
+      <h1 class="section-heading text-[clamp(2.4rem,7vw,4rem)] font-black text-[#111827] leading-[0.95] mb-4">OurTrip</h1>
+      <p class="text-lg font-serif italic text-[#0d9488] leading-snug mb-5">One app, three audiences, and nobody sees what isn't theirs.</p>
+      <p class="text-sm text-[#6b7280] leading-relaxed">Role: product, design, and build, with Claude Code as my engineering partner. It is a private family app, so there is no public link, and the demo below uses made-up data.</p>
+    </header>
+
+    <!-- Scale -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-10">
+      <div class="bento-card p-4 text-center"><p class="text-2xl font-black text-[#111827]">61</p><p class="text-xs text-[#6b7280] mt-1">tables, all with row-level security</p></div>
+      <div class="bento-card p-4 text-center"><p class="text-2xl font-black text-[#111827]">156</p><p class="text-xs text-[#6b7280] mt-1">access policies</p></div>
+      <div class="bento-card p-4 text-center"><p class="text-2xl font-black text-[#111827]">130</p><p class="text-xs text-[#6b7280] mt-1">database migrations</p></div>
+      <div class="bento-card p-4 text-center"><p class="text-2xl font-black text-[#111827]">70+</p><p class="text-xs text-[#6b7280] mt-1">invited guests</p></div>
+    </div>
+
+    <!-- View as -->
+    <section id="view-as" class="bento-card p-6 sm:p-7 mb-10" aria-labelledby="view-as-title">
+      <h2 id="view-as-title" class="text-lg font-bold text-[#111827] mb-1">Same app. Who is looking?</h2>
+      <p class="text-sm text-[#6b7280] leading-relaxed mb-4">Switch the role and see what the database returns.</p>
+      <div class="flex flex-wrap gap-2 mb-4" role="group" aria-label="View as">
+          <button type="button" class="viewas-btn pillar-tab text-sm font-semibold px-5 min-h-[44px] rounded-full border transition-colors cursor-pointer" data-role="parent" aria-pressed="true">Parent</button>
+          <button type="button" class="viewas-btn pillar-tab text-sm font-semibold px-5 min-h-[44px] rounded-full border transition-colors cursor-pointer" data-role="kid" aria-pressed="false">Kid</button>
+          <button type="button" class="viewas-btn pillar-tab text-sm font-semibold px-5 min-h-[44px] rounded-full border transition-colors cursor-pointer" data-role="guest" aria-pressed="false">Guest</button>
+      </div>
+      <ul>
+          <li class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-6 py-3 border-t border-[#e5e7eb]">
+            <span class="text-sm font-semibold text-[#111827]">Trip budget</span>
+            <span class="viewas-value text-sm text-[#374151] sm:text-right" data-parent="$4,200 left of $9,000" data-kid="-" data-guest="-">$4,200 left of $9,000</span>
+          </li>
+          <li class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-6 py-3 border-t border-[#e5e7eb]">
+            <span class="text-sm font-semibold text-[#111827]">Expenses</span>
+            <span class="viewas-value text-sm text-[#374151] sm:text-right" data-parent="38 expenses, 3 currencies" data-kid="-" data-guest="-">38 expenses, 3 currencies</span>
+          </li>
+          <li class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-6 py-3 border-t border-[#e5e7eb]">
+            <span class="text-sm font-semibold text-[#111827]">Passports and documents</span>
+            <span class="viewas-value text-sm text-[#374151] sm:text-right" data-parent="6 files, encrypted" data-kid="-" data-guest="-">6 files, encrypted</span>
+          </li>
+          <li class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-6 py-3 border-t border-[#e5e7eb]">
+            <span class="text-sm font-semibold text-[#111827]">Itinerary</span>
+            <span class="viewas-value text-sm text-[#374151] sm:text-right" data-parent="All days, past and planned" data-kid="All days, past and planned" data-guest="Only items that are done and shared">All days, past and planned</span>
+          </li>
+          <li class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-6 py-3 border-t border-[#e5e7eb]">
+            <span class="text-sm font-semibold text-[#111827]">Photos</span>
+            <span class="viewas-value text-sm text-[#374151] sm:text-right" data-parent="All, plus 2 waiting for approval" data-kid="Family photos. New uploads wait for a parent" data-guest="Only approved and shared">All, plus 2 waiting for approval</span>
+          </li>
+          <li class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-6 py-3 border-t border-[#e5e7eb]">
+            <span class="text-sm font-semibold text-[#111827]">Pocket money</span>
+            <span class="viewas-value text-sm text-[#374151] sm:text-right" data-parent="Both kids" data-kid="Only their own" data-guest="-">Both kids</span>
+          </li>
+      </ul>
+      <p id="viewas-note" class="text-sm text-[#6b7280] leading-relaxed pt-4 border-t border-[#e5e7eb]" role="status">Parents see and manage everything.</p>
+    </section>
+
+    <!-- Body -->
+    <article class="prose-body">
+
+      <h3>The problem</h3>
+      <p>A long family trip runs on scattered tools: a spreadsheet for money, a mailbox for bookings, a folder for passports, and a chat group for everyone back home. Each one has a different audience, and none of them knows the others exist.</p>
+      <p>I wanted one place for all of it. That created the real product problem. Parents need the budget and the documents. Kids should take part without seeing either. Grandparents and friends want the stories, but should not see where everyone sleeps next.</p>
+
+      <h3>What it does</h3>
+      <p><strong>Plan.</strong> Itinerary, bookings, and a map. Confirmations are imported from Gmail, because booking sites have no API for reading your own reservations. The mailbox token is used once and never stored.</p>
+      <p><strong>Money.</strong> Expenses in any currency, converted at that day's rate, with receipts and a cash wallet.</p>
+      <p><strong>Share.</strong> Photos, stories, a message wall, and a family podcast for invited guests.</p>
+      <p><strong>On the road.</strong> The day's plan, the emergency page, the phrasebook, and chosen documents work with no connection.</p>
+
+      <h3>The key decision: access lives in the database</h3>
+      <p>Hiding a button is not security. Every table has row-level security and denies by default, so a role with no policy gets nothing, even if the screen has a bug. Sharing follows the same idea: nothing reaches a guest until a parent shares it, and a child's photo always waits for a parent's approval. There is no setting to turn that off.</p>
+
+      <h3>Four things that went wrong</h3>
+      <p><strong>The budget kids could read.</strong> I stored the total budget on the trip record. Kids and guests are allowed to read that record, because they need the trip's name. Row-level security protects rows, not columns, so the number went along with it. An end-to-end check with real roles caught it. The fix was a separate table that only parents can read.</p>
+      <p><strong>The tablet that stayed connected.</strong> Revoking a child's device saved a date, but only the unlock screen checked it. A session that was already open kept working. I moved the check into the function that identifies the user for every policy, so access now ends on the next query.</p>
+      <p><strong>The notification that knew too much.</strong> When I split the family chat from the guest chat, the policies were right, but the push notifications still went to everyone. A guest would have seen a preview of a message they could not open. Now the notification uses the same audience as the message.</p>
+      <p><strong>The backup that failed quietly.</strong> I removed an old table, and the weekly backup broke on it. The scheduler kept reporting success, because it only checked that the request was sent. The gap lasted 20 days. Now one bad table cannot stop a backup, and an alert goes out when the newest file is too old.</p>
+
+      <h3>What I took from it</h3>
+      <p>Permissions are a product decision before they are a technical one. "Who should see this?" now comes up before "what should this look like?", and access rules are tested by role, including guests who were removed.</p>
+      <p>Working with an AI coding partner made building faster. It also moved my work to where it matters most: deciding what must never happen, and proving that it doesn't.</p>
+
+    </article>
+
+    <!-- Stack -->
+    <div class="bento-card p-5 mt-10 flex flex-wrap gap-2">
+      <span class="text-xs font-semibold text-[#6b7280] mr-1 self-center">Stack:</span>
+      <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#f3f4f6] text-[#374151] border border-[#e5e7eb]">Next.js</span>
+      <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#f3f4f6] text-[#374151] border border-[#e5e7eb]">TypeScript</span>
+      <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#f3f4f6] text-[#374151] border border-[#e5e7eb]">Supabase</span>
+      <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#f3f4f6] text-[#374151] border border-[#e5e7eb]">PostgreSQL + RLS</span>
+      <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#f3f4f6] text-[#374151] border border-[#e5e7eb]">Edge Functions</span>
+      <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#f3f4f6] text-[#374151] border border-[#e5e7eb]">IndexedDB</span>
+      <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#f3f4f6] text-[#374151] border border-[#e5e7eb]">Claude API</span>
+      <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#f3f4f6] text-[#374151] border border-[#e5e7eb]">Vercel</span>
+    </div>
+
+    <!-- CTA row -->
+    <div class="mt-10 flex flex-wrap gap-3">
+      <a href="/#contact" class="inline-flex items-center gap-2 bg-[#0f766e] text-white text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-[#115e59] transition-colors duration-200">Ask me about it</a>
+      <a href="/#projects" class="inline-flex items-center gap-2 text-[#6b7280] text-sm font-medium px-4 py-2.5 rounded-full border border-[#e5e7eb] hover:border-[#d1d5db] hover:text-[#374151] transition-colors duration-200">← All projects</a>
+    </div>
+
+    <!-- Share -->
+    <div class="mt-10 pt-8 border-t border-[#e5e7eb]">
+      <p class="text-xs font-semibold tracking-[0.1em] uppercase text-[#6b7280] mb-3">Share this</p>
+      <div class="flex gap-2 flex-wrap">
+        <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fhadarsap.online%2Fprojects%2Fourtrip" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs font-semibold text-[#0a66c2] border border-[#0a66c2]/20 px-3 py-2 rounded-full hover:bg-[#0a66c2]/08 transition-colors">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          Share on LinkedIn
+        </a>
+        <button onclick="navigator.clipboard.writeText(location.href).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy link',2000)})" class="inline-flex items-center gap-2 text-xs font-semibold text-[#6b7280] border border-[#e5e7eb] px-3 py-2 rounded-full hover:bg-[#f3f4f6] transition-colors cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+          Copy link
+        </button>
+      </div>
+    </div>
+
+    <div class="mt-10 pt-8 border-t border-[#e5e7eb]">
+      <p class="text-xs font-semibold tracking-[0.1em] uppercase text-[#6b7280] mb-4">More case studies</p>
+      <div class="space-y-3">
+        <a href="/projects/clearday" class="bento-card bento-card-project-primary p-5 flex items-center justify-between group">
+          <div>
+            <p class="text-sm font-bold text-[#111827] group-hover:text-[#0d9488] transition-colors">Clearday</p>
+            <p class="text-xs text-[#6b7280] mt-0.5">Wartime school coordination platform built in two weeks</p>
+          </div>
+          <svg class="w-4 h-4 text-[#6b7280] group-hover:text-[#0d9488] group-hover:translate-x-1 transition-all flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+        </a>
+        <a href="/projects/property-landing-builder" class="bento-card bento-card-project-primary p-5 flex items-center justify-between group">
+          <div>
+            <p class="text-sm font-bold text-[#111827] group-hover:text-[#0d9488] transition-colors">Property Landing Builder</p>
+            <p class="text-xs text-[#6b7280] mt-0.5">Generate a property page with Claude AI in 5 minutes</p>
+          </div>
+          <svg class="w-4 h-4 text-[#6b7280] group-hover:text-[#0d9488] group-hover:translate-x-1 transition-all flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+        </a>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="py-6 text-[#6b7280] text-xs border-t border-[#e5e7eb]/60">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 flex justify-between items-center">
+      <p>&copy; 2026 Hadar Sapir</p>
+      <a href="/" class="hover:text-[#111827] transition-colors">hadarsap.online →</a>
+    </div>
+  </footer>
+
+  <script src="/analytics.js" defer></script>
+  <script src="/subpage.js" defer></script>
+  <script>
+    (function () {
+      const notes = {
+        parent: 'Parents see and manage everything.',
+        kid: 'Money and documents are not hidden from the screen. The query returns zero rows.',
+        guest: 'Guests see only what a parent chose to share. Removing a guest ends access on the next query.'
+      };
+      const btns = document.querySelectorAll('.viewas-btn');
+      btns.forEach((b) => b.addEventListener('click', () => {
+        btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        document.querySelectorAll('.viewas-value').forEach((el) => {
+          const v = el.dataset[b.dataset.role];
+          const none = v === '-';
+          el.textContent = none ? '0 rows' : v;
+          el.classList.toggle('font-mono', none);
+          el.classList.toggle('viewas-none', none);
+        });
+        document.getElementById('viewas-note').textContent = notes[b.dataset.role];
+      }));
+    })();
+  </script>
+</body>
+</html>

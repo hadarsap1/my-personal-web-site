@@ -14,6 +14,7 @@ Static portfolio site. No build tools, no bundler. Tailwind CSS via pinned CDN (
 | `dashboard.html` | ~1350 | Private analytics dashboard | Supabase magic-link sign-in (RLS: owner email only), paged reads of `visits`, D3.js charts |
 | `404.html` | — | GitHub Pages custom 404 | Auto-served by GitHub Pages for missing routes |
 | `now/index.html` | — | /now page (what I'm doing now) | Standalone page, shares `style.css` |
+| `projects/ourtrip/index.html` | — | OurTrip case study (featured project) | "View as" role demo with made-up data. Private app: never link the live app or repo, or add real photos, dates, names, or locations |
 | `projects/clearday/index.html` | — | Clearday case study | — |
 | `projects/property-landing-builder/index.html` | — | Property Landing Builder case study | — |
 | `projects/wine-tracker/index.html` | — | Wine Tracker case study | — |
