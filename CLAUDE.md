@@ -1,6 +1,6 @@
 # Hadar Sapir — Personal Website
 
-Static portfolio site. No build tools, no bundler. Tailwind CSS via pinned CDN (v3.4.17) + custom CSS.
+Static portfolio site. No build tools, no bundler. Tailwind CSS v3.4.17 as a prebuilt, committed `tailwind.css` + custom CSS.
 
 ## Files & Edit Landmarks
 
@@ -9,6 +9,8 @@ Static portfolio site. No build tools, no bundler. Tailwind CSS via pinned CDN (
 | `index.html` | ~977 | Single page, all content | Sections: `#home`, `#track-record`, `#pillars`, `#experience`, `#references`, `#projects`, `#travel`, `#mission`, `#contact`. Nav: floating dock `#mobile-toggle` / `#mobile-menu` |
 | `style.css` | ~1930 | Custom CSS — bento cards, D3 map, animations, dark mode | `.bento-card`, `.gitlog-card`, `.terminal-card`, `.api-card`, D3 map styles, `.fade-in`, `.section-reveal`, dark-mode selectors `html.dark ...` |
 | `script.js` | ~737 | D3 travel map, scroll animations, terminal, git-log, API card, theme toggle, pillar tabs | `cities` array (lines 6–32), `insightGroups` (34–47), `initD3Map()`, `initTerminal()`, `initGitLog()`, `initApiCard()`, `initThemeToggle()`, `initPillarTabs()` |
+| `tailwind.css` | 1 | Generated Tailwind utilities (minified). Never edit by hand | Loaded after `style.css`, same order as the old CDN build |
+| `tailwind.config.js` | ~25 | Theme and content paths, used only to regenerate `tailwind.css` | - |
 | `analytics.js` | ~248 | Visitor tracking via Supabase REST API (no SDK) | `init()` inserts visit row; `updateEngagement()` patches on leave; geo via `ipwho.is` → `ipapi.co`; salted SHA-256 ip_hash; Supabase table: `visits` |
 | `subpage.js` | ~35 | Theme toggle + mobile menu for `/now` and the case studies | Those pages also load `analytics.js`; each reports a `page:/path` section_view |
 | `dashboard.html` | ~1350 | Private analytics dashboard | Supabase magic-link sign-in (RLS: owner email only), paged reads of `visits`, D3.js charts |
@@ -43,7 +45,7 @@ When adding or replacing images: produce a WebP at display resolution, keep the 
 
 ## Stack
 
-HTML5 + Tailwind CSS 3.4.17 (CDN, pinned) + vanilla JS. External CDN libs: Tailwind CSS, D3.js v7, TopoJSON v3. Fonts: DM Sans + Fraunces + JetBrains Mono (Google Fonts). Supabase free tier for analytics (table: `visits`). Analytics uses direct REST `fetch` — no supabase-js SDK needed.
+HTML5 + Tailwind CSS 3.4.17 (prebuilt `tailwind.css`) + vanilla JS. External CDN libs: D3.js v7, TopoJSON v3. Fonts: DM Sans + Fraunces + JetBrains Mono (Google Fonts). Supabase free tier for analytics (table: `visits`). Analytics uses direct REST `fetch` — no supabase-js SDK needed.
 
 ## Design System
 
@@ -69,7 +71,7 @@ HTML5 + Tailwind CSS 3.4.17 (CDN, pinned) + vanilla JS. External CDN libs: Tailw
 
 - **CSS**: Tailwind utilities for layout, spacing, color. `style.css` only for: `.bento-card` chrome, scroll animations, D3 map elements, terminal/gitlog/api-card chrome, dark-mode overrides, reduced-motion, section reveals.
 - **JS**: Vanilla DOM APIs only. No modules, no imports, no npm.
-- **Dark mode**: `html.dark` class. CSS selectors pattern: `html.dark .some-class { ... }`. Tailwind `dark:` prefix also works because `darkMode: 'class'` is set in the inline config.
+- **Dark mode**: `html.dark` class. CSS selectors pattern: `html.dark .some-class { ... }`. Tailwind `dark:` prefix also works because `darkMode: 'class'` is set in `tailwind.config.js`.
 - **D3 map**: Natural Earth projection. d3 and topojson are not in `<script>` tags: `loadScript()` in `script.js` fetches them when `#travel` is within 600px of the viewport, then calls `initD3Map()`. Coords as `[lng, lat]`. Dark bg (`#0a0e1a`). `cities` array in `script.js:6` — **never modify without explicit request**.
 - **Scroll animations**: IntersectionObserver adds `.visible` to `.fade-in` / `.section-reveal` elements. They start hidden only under `html.js` (set by the first inline script), so content stays visible if JS fails.
 - **Accessibility floor**: text at least 12px (`text-xs`); small grey text on light backgrounds uses `#6b7280`, not `#9ca3af`; teal text and white-on-teal buttons use `#0f766e` for 4.5:1 contrast.
@@ -86,7 +88,11 @@ HTML5 + Tailwind CSS 3.4.17 (CDN, pinned) + vanilla JS. External CDN libs: Tailw
 
 ## Validation
 
-No build step. To verify changes:
+The site is served as is. After adding or changing a Tailwind class in HTML or JS, regenerate the CSS and commit it, or the class will have no style:
+
+`npx tailwindcss@3.4.17 -o tailwind.css --minify`
+
+To verify changes:
 1. `python3 -m http.server` in project root → open `localhost:8000`
 2. Check mobile at 375px and 768px widths
 3. Toggle dark mode — confirm no unstyled flicker
@@ -100,11 +106,11 @@ No build step. To verify changes:
 ## Rules
 
 **NEVER:**
-- Add build tools, bundlers, or frameworks (Tailwind CDN is OK — it is pinned to 3.4.17)
+- Add build tools, bundlers, or frameworks (the one-off Tailwind command above is the only exception)
 - Modify the `cities` array in `script.js` without explicit request
 - Change the deploy workflow without explicit request
 - Commit directly to `master` for multi-file changes without asking
-- Bump the Tailwind CDN URL without also verifying all utility classes still render
+- Bump the Tailwind version without also verifying all utility classes still render
 
 **ALWAYS:**
 - Read the specific file section before editing (use landmarks above to target reads)
