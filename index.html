@@ -110,6 +110,9 @@
     <section id="home" class="pt-20 sm:pt-24 pb-0">
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
 
+        <div class="grid grid-cols-1 md:grid-cols-[1fr_300px] lg:grid-cols-[1fr_380px] gap-8 lg:gap-14 items-center">
+
+          <div>
         <!-- Availability badge -->
         <div class="flex items-center gap-2.5 mb-6 sm:mb-8 hero-fade-in" style="animation-delay: 0.05s">
           <span class="inline-flex items-center gap-2 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-100 px-3 py-1.5 rounded-full">
@@ -122,7 +125,7 @@
         </div>
 
         <!-- Name + role - editorial, full-width -->
-        <div class="hero-header mb-8 sm:mb-10 mt-2">
+        <div class="hero-header ">
           <h1 class="hero-name text-[clamp(3.2rem,10vw,7.5rem)] font-black text-[#111827] leading-[0.92] mb-4 sm:mb-6">
             <span class="hero-word" style="animation-delay: 0.12s">Hadar</span><br>
             <span class="hero-word" style="animation-delay: 0.22s">Sapir</span>
@@ -144,84 +147,8 @@
           </div>
         </div>
 
-        <!-- Interactive terminal -->
-        <div id="hero-terminal" class="terminal-card mb-8 sm:mb-10" style="cursor:default;">
-          <div class="terminal-titlebar">
-            <div class="terminal-dots">
-              <span></span><span></span><span></span>
-            </div>
-            <span class="terminal-filename">launch-product.sh</span>
-          </div>
-          <div class="terminal-body">
-            <div class="terminal-prompt-row">
-              <span class="terminal-dollar">$</span>
-              <span id="terminal-cmd" class="terminal-cmd-text"></span><span id="terminal-caret" class="terminal-caret"></span>
-            </div>
-            <div id="terminal-output" class="terminal-output"></div>
-          </div>
-        </div>
-
-        <!-- Photo + key facts row - asymmetric, intentional -->
-        <div class="grid grid-cols-1 md:grid-cols-[320px_1fr] gap-6 md:gap-10 items-start">
-
-          <!-- Profile photo - large, confident -->
-          <div class="photo-block overflow-hidden w-full md:h-[420px]">
-            <picture>
-              <source srcset="profile-linkedin.webp" type="image/webp">
-              <img
-                src="profile-linkedin.png"
-                alt="Hadar Sapir"
-                width="320"
-                height="420"
-                fetchpriority="high"
-                class="w-full h-auto md:h-full md:object-cover"
-                onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 320 420%22%3E%3Crect fill=%22%23ede4d0%22 width=%22320%22 height=%22420%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%228a8070%22 font-size=%2280%22 font-family=%22Inter,sans-serif%22%3EHS%3C/text%3E%3C/svg%3E'"
-              >
-            </picture>
-          </div>
-
-          <!-- Right column: career quick stats + expertise pills -->
-          <div class="flex flex-col gap-6 pt-1">
-
-            <!-- Three key facts - not identical boxes, just clean text -->
-            <div class="space-y-5">
-              <div class="fact-row">
-                <span class="fact-number" data-countup="13" data-suffix="+">13+</span>
-                <span class="fact-label">Years leading product &amp; data at scale - Nestl&eacute;, Kimberly-Clark, Arpalus</span>
-              </div>
-              <div class="w-full h-px bg-[#e5e7eb]"></div>
-              <div class="fact-row">
-                <span class="fact-number" data-countup="3">3</span>
-                <span class="fact-label">Products built 0-to-1 at Nestl&eacute;, Kimberly-Clark, and Arpalus.</span>
-              </div>
-              <div class="w-full h-px bg-[#e5e7eb]"></div>
-              <div class="fact-row">
-                <span class="fact-number" data-countup="25" data-suffix="+">25+</span>
-                <span class="fact-label">Countries across 5 continents. Perspective is a product skill.</span>
-              </div>
-            </div>
-
-            <!-- Expertise chips - warm tones, no all-same-color uniformity -->
-            <div class="bento-card p-5 sm:p-6">
-              <p class="text-xs font-semibold tracking-[0.12em] uppercase text-[#6b7280] mb-3.5">What I bring</p>
-              <div class="flex flex-wrap gap-2">
-                <span class="chip chip-blue chip-interactive">Product Strategy</span>
-                <span class="chip chip-default chip-interactive">Computer Vision</span>
-                <span class="chip chip-blue chip-interactive">Data Analytics</span>
-                <span class="chip chip-blue chip-interactive">AI / ML</span>
-                <span class="chip chip-default chip-interactive">Category Management</span>
-                <span class="chip chip-default chip-interactive">Roadmap Planning</span>
-                <span class="chip chip-default chip-interactive">Pricing &amp; Promotions</span>
-                <span class="chip chip-default chip-interactive">Cross-functional Leadership</span>
-                <span class="chip chip-default chip-interactive">QA &amp; BI</span>
-                <span class="chip chip-default chip-interactive">Go-to-Market</span>
-                <span class="chip chip-default chip-interactive">Growth Strategy</span>
-                <span class="chip chip-default chip-interactive">Shopper Marketing</span>
-              </div>
-            </div>
-
             <!-- Connect row -->
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-3 mt-6">
               <a href="mailto:hadarsap@gmail.com" class="social-link" aria-label="Email">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
               </a>
@@ -234,18 +161,54 @@
             </div>
 
           </div>
+
+          <!-- Profile photo: beside the name on desktop, square crop on mobile -->
+          <div class="photo-block overflow-hidden w-full aspect-square md:aspect-[4/5]">
+            <picture>
+              <source srcset="profile-linkedin.webp" type="image/webp">
+              <img
+                src="profile-linkedin.png"
+                alt="Hadar Sapir"
+                width="640"
+                height="877"
+                fetchpriority="high"
+                class="w-full h-full object-cover object-top"
+                onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 320 420%22%3E%3Crect fill=%22%23ede4d0%22 width=%22320%22 height=%22420%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%228a8070%22 font-size=%2280%22 font-family=%22Inter,sans-serif%22%3EHS%3C/text%3E%3C/svg%3E'"
+              >
+            </picture>
+          </div>
+
+        </div>
+
+        <!-- Key results -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-7 mt-10 sm:mt-12 pt-8 border-t border-[#e5e7eb]">
+          <div>
+            <span class="fact-number block">+3.4%</span>
+            <span class="fact-label block mt-1.5">Retail sales lift via strategic category redesign at Arpalus</span>
+          </div>
+          <div>
+            <span class="fact-number block" data-countup="90" data-suffix="%">90%</span>
+            <span class="fact-label block mt-1.5">Reporting time saved with automated BI pipelines</span>
+          </div>
+          <div>
+            <span class="fact-number block" data-countup="3">3</span>
+            <span class="fact-label block mt-1.5">Products built 0-to-1 at Nestl&eacute;, Kimberly-Clark, and Arpalus</span>
+          </div>
+          <div>
+            <span class="fact-number block" data-countup="13" data-suffix="+">13+</span>
+            <span class="fact-label block mt-1.5">Years leading product &amp; data at scale</span>
+          </div>
         </div>
 
       </div>
     </section>
 
-    <!-- ===== COMPANY LOGOS MARQUEE ===== -->
+    <!-- ===== COMPANY LOGOS ===== -->
     <section id="track-record" class="pt-10 sm:pt-14 pb-4 max-w-6xl mx-auto">
       <h2 class="sr-only">Track record</h2>
       <p class="logos-eyebrow">Track record at</p>
       <div class="logos-strip" aria-label="Companies I've worked at">
         <div class="logos-track">
-          <!-- Set 1 -->
           <div class="logo-item">
             <img src="logos/arpalus-color.svg" alt="Arpalus" class="logo-img" loading="lazy">
           </div>
@@ -259,22 +222,6 @@
             <picture>
               <source srcset="logos/storenext-color.webp" type="image/webp">
               <img src="logos/storenext-color.png" alt="StoreNext" class="logo-img" loading="lazy">
-            </picture>
-          </div>
-          <!-- Set 2 - duplicate for seamless infinite loop -->
-          <div class="logo-item" aria-hidden="true">
-            <img src="logos/arpalus-color.svg" alt="" class="logo-img" loading="lazy">
-          </div>
-          <div class="logo-item" aria-hidden="true">
-            <img src="logos/kimberly-clark-color.svg" alt="" class="logo-img" loading="lazy">
-          </div>
-          <div class="logo-item" aria-hidden="true">
-            <img src="logos/nestle-color.svg" alt="" class="logo-img" loading="lazy">
-          </div>
-          <div class="logo-item" aria-hidden="true">
-            <picture>
-              <source srcset="logos/storenext-color.webp" type="image/webp">
-              <img src="logos/storenext-color.png" alt="" class="logo-img" loading="lazy">
             </picture>
           </div>
         </div>
@@ -363,7 +310,7 @@
         <!-- Career Timeline - git log style -->
         <div class="gitlog-card lg:col-span-2">
           <div class="gitlog-titlebar">
-            <div class="terminal-dots">
+            <div class="window-dots">
               <span></span><span></span><span></span>
             </div>
             <span class="gitlog-title">hadar/career &nbsp;-&nbsp; git log --oneline --graph</span>
@@ -480,19 +427,18 @@
             </div>
           </div>
 
-          <!-- Impact metrics - text-forward, not identical boxes -->
+          <!-- Expertise chips -->
           <div class="bento-card p-7 flex-1">
-            <p class="text-xs font-semibold tracking-[0.12em] uppercase text-[#6b7280] mb-5">Impact</p>
-            <div class="space-y-4">
-              <div>
-                <span class="text-3xl sm:text-4xl font-black tracking-tight gradient-number" style="font-variant-numeric: tabular-nums;">+3.4%</span>
-                <p class="text-sm text-[#6b7280] mt-1 leading-snug">Retail sales lift via strategic category redesign at Arpalus</p>
-              </div>
-              <div class="w-full h-px bg-[#e5e7eb]"></div>
-              <div>
-                <span class="text-3xl sm:text-4xl font-black tracking-tight gradient-number" style="font-variant-numeric: tabular-nums;">90%</span>
-                <p class="text-sm text-[#6b7280] mt-1 leading-snug">Time saved on reporting through automated BI pipelines</p>
-              </div>
+            <p class="text-xs font-semibold tracking-[0.12em] uppercase text-[#6b7280] mb-3.5">What I bring</p>
+            <div class="flex flex-wrap gap-2">
+              <span class="chip chip-blue chip-interactive">Product Strategy</span>
+              <span class="chip chip-default chip-interactive">Computer Vision</span>
+              <span class="chip chip-blue chip-interactive">Data Analytics</span>
+              <span class="chip chip-blue chip-interactive">AI / ML</span>
+              <span class="chip chip-default chip-interactive">Roadmap Planning</span>
+              <span class="chip chip-default chip-interactive">Pricing &amp; Promotions</span>
+              <span class="chip chip-default chip-interactive">Cross-functional Leadership</span>
+              <span class="chip chip-default chip-interactive">Go-to-Market</span>
             </div>
           </div>
 
@@ -755,7 +701,7 @@
           The <em class="heading-accent">Explorer's</em> Mindset
         </h2>
         <p class="text-[#6b7280] mt-3 text-base max-w-lg leading-relaxed">25+ countries across 5 continents. Each destination shaped a distinct leadership insight.</p>
-        <p class="text-xs text-[#6b7280] mt-3 flex items-center gap-3">
+        <p class="text-xs text-[#6b7280] mt-3 hidden sm:flex items-center gap-3">
           <span class="flex items-center gap-1"><svg class="w-3 h-3 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-6-6m0 0l6-6m-6 6h12"/></svg>Drag to explore, Ctrl + scroll to zoom</span>
           <span class="opacity-40">&middot;</span>
           <span class="flex items-center gap-1"><svg class="w-3 h-3 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>Click markers for insights</span>
@@ -766,7 +712,7 @@
 
         <!-- D3 Map Card (Dark, 3 cols) - preserved exactly as-is -->
         <div class="lg:col-span-3 map-outer-card overflow-hidden">
-          <div id="map-container" class="relative w-full h-[300px] sm:h-[480px] lg:h-[520px] overflow-hidden cursor-grab active:cursor-grabbing">
+          <div id="map-container" class="relative w-full h-[240px] sm:h-[420px] lg:h-[520px] overflow-hidden cursor-grab active:cursor-grabbing">
             <div class="map-skeleton absolute inset-0 flex flex-col items-center justify-center gap-3">
               <svg class="w-8 h-8 text-teal-500 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
               <span class="font-mono text-xs text-gray-600 tracking-widest uppercase opacity-60">Loading map...</span>
@@ -778,12 +724,12 @@
         </div>
 
         <!-- Passport Sidebar Card -->
-        <div class="bento-card lg:col-span-1 p-5 sm:p-6 overflow-y-auto h-[300px] lg:h-auto lg:max-h-[520px] passport-card">
-          <div class="mb-4">
+        <div class="bento-card lg:col-span-1 p-4 sm:p-6 lg:overflow-y-auto lg:max-h-[520px] passport-card">
+          <div class="mb-2 lg:mb-4">
             <h3 class="font-bold text-[#111827] text-sm">Destinations</h3>
             <span class="text-xs text-[#6b7280]">12 leadership insights</span>
           </div>
-          <div id="locationList" class="space-y-1">
+          <div id="locationList" class="flex gap-1 overflow-x-auto lg:block lg:space-y-1">
             <!-- Populated by JS -->
           </div>
         </div>
@@ -900,7 +846,17 @@
             </a>
           </div>
 
-          <div class="mt-8 pt-8 border-t border-white/[0.08]">
+          <p class="text-[#9ca3af] text-xs mt-6">
+            <button id="copy-email-btn" class="text-[#9ca3af] hover:text-teal-400 transition-colors inline-flex items-center gap-1 mr-1 min-h-[44px] text-sm" title="Copy email" aria-label="Copy email address">
+              hadarsap@gmail.com
+              <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+            &middot; Israel
+          </p>
+          </div>
+
+          <!-- Inquiry form -->
+          <div class="pt-8 border-t border-white/[0.08] lg:pt-0 lg:border-t-0 lg:pl-10 lg:border-l">
             <span class="inline-flex items-center gap-1.5 bg-teal-500/10 border border-teal-500/20 text-teal-400 text-xs font-semibold px-3 py-1 rounded-full mb-3">
               <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
               Tailored Resume
@@ -908,7 +864,7 @@
             <p class="text-[#f9fafb] text-sm font-semibold mb-1.5">Every resume I send is tailored to your role.</p>
             <p class="text-[#9ca3af] text-sm mb-4 leading-relaxed">Tell me about the position and you'll have a resume built for it within 24 hours. No spam, no sequences.</p>
 
-            <form id="inquiry-form" class="max-w-sm" novalidate>
+            <form id="inquiry-form" class="max-w-md" novalidate>
               <div class="flex gap-2 mb-3" role="group" aria-label="What do you need?">
                 <button type="button" class="inquiry-intent inquiry-intent-active" data-intent="resume_request" aria-pressed="true">Tailored resume</button>
                 <button type="button" class="inquiry-intent" data-intent="message" aria-pressed="false">Just a message</button>
@@ -934,55 +890,6 @@
               <p class="text-[#9ca3af] text-xs mt-2">By submitting, you agree to my <a href="/privacy-policy" class="text-teal-400 hover:underline">Privacy Policy</a>.</p>
               <p id="inquiry-status" class="text-xs mt-1" role="status" aria-live="polite" hidden></p>
             </form>
-          </div>
-
-          <p class="text-[#9ca3af] text-xs mt-6">
-            <button id="copy-email-btn" class="text-[#9ca3af] hover:text-teal-400 transition-colors inline-flex items-center gap-1 mr-1 min-h-[44px] text-sm" title="Copy email" aria-label="Copy email address">
-              hadarsap@gmail.com
-              <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            </button>
-            &middot; Israel
-          </p>
-          </div>
-
-          <!-- API response card -->
-          <div id="api-card" class="api-card">
-            <div class="api-titlebar">
-              <span class="api-method">GET</span>
-              <span class="api-endpoint">/api/hadar</span>
-              <span class="api-status-ok">200 OK</span>
-            </div>
-            <div class="api-body">
-              <div class="api-line"><span class="api-brace">{</span></div>
-              <div class="api-line api-field">
-                <span class="api-key">"name"</span><span class="api-colon">:</span> <span class="api-string">"Hadar Sapir"</span><span class="api-comma">,</span>
-              </div>
-              <div class="api-line api-field">
-                <span class="api-key">"role"</span><span class="api-colon">:</span> <span class="api-string">"Senior / Principal PM"</span><span class="api-comma">,</span>
-              </div>
-              <div class="api-line api-field">
-                <span class="api-key">"status"</span><span class="api-colon">:</span> <span class="api-status-val"><span class="api-status-dot"></span><span class="api-string">"open_to_senior_pm_roles"</span></span><span class="api-comma">,</span>
-              </div>
-              <div class="api-line api-field">
-                <span class="api-key">"engagement"</span><span class="api-colon">:</span> <span class="api-string">"in_house"</span><span class="api-comma">,</span>
-              </div>
-              <div class="api-line api-field">
-                <span class="api-key">"focus"</span><span class="api-colon">:</span> <span class="api-string">["0-to-1 product execution", "AI + vision systems shipped to production"]</span><span class="api-comma">,</span>
-              </div>
-              <div class="api-line api-field">
-                <span class="api-key">"location"</span><span class="api-colon">:</span> <span class="api-string">"Israel"</span><span class="api-comma">,</span>
-              </div>
-              <div class="api-line api-field">
-                <span class="api-key">"email"</span><span class="api-colon">:</span> <a href="mailto:hadarsap@gmail.com" class="api-string api-link">"hadarsap@gmail.com"</a><span class="api-comma">,</span>
-              </div>
-              <div class="api-line api-field">
-                <span class="api-key">"experience"</span><span class="api-colon">:</span> <span class="api-string">"3 products built 0-to-1"</span><span class="api-comma">,</span>
-              </div>
-              <div class="api-line api-field">
-                <span class="api-key">"response_time"</span><span class="api-colon">:</span> <span class="api-string">"&lt; 24h"</span>
-              </div>
-              <div class="api-line"><span class="api-brace">}</span></div>
-            </div>
           </div>
 
         </div>

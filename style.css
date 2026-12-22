@@ -289,13 +289,7 @@ p {
   }
 }
 
-/* Fact rows in hero - number + label side by side */
-.fact-row {
-  display: flex;
-  align-items: baseline;
-  gap: 1rem;
-}
-
+/* Key results in the hero */
 .fact-number {
   font-size: clamp(1.75rem, 3.5vw, 2.5rem);
   font-weight: 900;
@@ -303,8 +297,6 @@ p {
   letter-spacing: -0.04em;
   line-height: 1;
   white-space: nowrap;
-  flex-shrink: 0;
-  width: 5.5rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -521,7 +513,7 @@ p {
 .adventure-break {
   position: relative;
   width: 100%;
-  height: clamp(240px, 40vw, 520px);
+  height: clamp(240px, 40vw, 820px);
   overflow: hidden;
   /* No border-radius - it's meant to break the page rhythm */
 }
@@ -530,7 +522,7 @@ p {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 40%;
+  object-position: center 85%;
   display: block;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.10);
 }
@@ -539,14 +531,14 @@ p {
   position: absolute;
   inset: 0;
   background: linear-gradient(
-    to top,
+    to bottom,
     rgb(0 0 0 / 0.65) 0%,
     rgb(0 0 0 / 0.25) 40%,
     transparent 70%
   );
   display: flex;
-  align-items: flex-end;
-  padding-bottom: 2.5rem;
+  align-items: flex-start;
+  padding-top: 2.5rem;
 }
 
 /* Fallback when adventure.jpg can't load */
@@ -880,18 +872,8 @@ html.dark .passport-card::after {
     background-clip: unset;
   }
 
-  .fact-row {
-    flex-direction: column;
-    gap: 0.2rem;
-  }
-
-  .fact-number {
-    width: auto;
-    font-size: 2rem;
-  }
-
   .adventure-overlay {
-    padding-bottom: 1.5rem;
+    padding-top: 1.25rem;
   }
 }
 
@@ -908,112 +890,6 @@ html.dark .passport-card::after {
     border-radius: 16px;
   }
 }
-
-
-/* ==========================================================================
-   TERMINAL COMPONENT
-   ========================================================================== */
-
-.terminal-card {
-  background: #0d1117;
-  border: 1px solid #30363d;
-  border-radius: 12px;
-  overflow: hidden;
-  max-width: 520px;
-  font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', 'Cascadia Code', 'Courier New', monospace;
-  font-feature-settings: "liga" 1, "calt" 1;
-}
-
-.terminal-titlebar {
-  display: flex;
-  align-items: center;
-  padding: 0.6rem 0.9rem;
-  background: #161b22;
-  border-bottom: 1px solid #21262d;
-  gap: 0.5rem;
-}
-
-.terminal-dots {
-  display: flex;
-  gap: 0.35rem;
-}
-
-.terminal-dots span {
-  display: block;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-
-.terminal-dots span:nth-child(1) { background: #ff5f56; }
-.terminal-dots span:nth-child(2) { background: #ffbd2e; }
-.terminal-dots span:nth-child(3) { background: #27c93f; }
-
-.terminal-filename {
-  font-size: 0.75rem;
-  color: #9ca3af;
-  margin: 0 auto;
-  letter-spacing: 0.02em;
-}
-
-.terminal-body {
-  padding: 0.875rem 1.1rem 1rem;
-  font-size: 0.775rem;
-  line-height: 1.6;
-  /* Reserve the full output height so the hero doesn't jump while it types */
-  min-height: 13.75rem;
-}
-
-.terminal-prompt-row {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.terminal-dollar {
-  color: #0d9488;
-  font-weight: 700;
-  flex-shrink: 0;
-  user-select: none;
-}
-
-.terminal-cmd-text {
-  color: #e6edf3;
-}
-
-.terminal-caret {
-  display: inline-block;
-  width: 7px;
-  height: 0.9em;
-  background: #22d3ee;
-  vertical-align: text-bottom;
-  animation: caretBlink 1s step-end infinite;
-  margin-left: 1px;
-}
-
-.terminal-caret.no-blink {
-  animation: none;
-  opacity: 1;
-}
-
-@keyframes caretBlink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-
-.terminal-output {
-  margin-top: 0.1rem;
-}
-
-.terminal-output-line {
-  font-size: 0.775rem;
-  line-height: 1.7;
-  white-space: pre;
-}
-
-.terminal-line-dim   { color: #9ca3af; }
-.terminal-line-ok    { color: #22c55e; }
-.terminal-line-accent { color: #22d3ee; font-weight: 600; }
 
 
 /* ==========================================================================
@@ -1071,6 +947,22 @@ html.dark .passport-card::after {
 /* ==========================================================================
    GIT LOG TIMELINE
    ========================================================================== */
+
+.window-dots {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.window-dots span {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.window-dots span:nth-child(1) { background: #ff5f56; }
+.window-dots span:nth-child(2) { background: #ffbd2e; }
+.window-dots span:nth-child(3) { background: #27c93f; }
 
 .gitlog-card {
   background: #0d1117;
@@ -1247,115 +1139,6 @@ html.dark .passport-card::after {
 
 
 /* ==========================================================================
-   API RESPONSE CARD
-   ========================================================================== */
-
-.api-card {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 14px;
-  overflow: hidden;
-  font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', 'Cascadia Code', 'Courier New', monospace;
-  font-feature-settings: "liga" 1, "calt" 1;
-  /* Critical: in a grid, min-width defaults to auto (content-based). This
-     causes the long monospace JSON lines to push the parent wider than the
-     viewport on mobile. Force shrinking. */
-  min-width: 0;
-}
-
-@media (max-width: 640px) {
-  .api-body { padding: 0.7rem 0.85rem 0.8rem; }
-  .api-line { font-size: 0.75rem; line-height: 1.85; }
-  .api-field { padding-left: 0.9rem; }
-  .api-endpoint { font-size: 0.75rem; }
-}
-
-.api-titlebar {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.55rem 1rem;
-  background: rgba(255, 255, 255, 0.04);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.api-method {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  color: #22d3ee;
-  background: rgba(34, 211, 238, 0.1);
-  border: 1px solid rgba(34, 211, 238, 0.2);
-  padding: 0.12rem 0.4rem;
-  border-radius: 4px;
-}
-
-.api-endpoint {
-  font-size: 0.75rem;
-  color: #e6edf3;
-  flex: 1;
-}
-
-.api-status-ok {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #22c55e;
-}
-
-.api-body {
-  padding: 0.9rem 1.1rem 1rem;
-}
-
-.api-line {
-  font-size: 0.75rem;
-  line-height: 1.9;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-
-.api-line.al-visible {
-  opacity: 1;
-}
-
-.api-field { padding-left: 1.1rem; }
-
-.api-brace  { color: #e6edf3; }
-.api-key    { color: #7dd3fc; }
-.api-colon  { color: #e6edf3; margin: 0 0.2rem; }
-.api-string { color: #86efac; }
-.api-comma  { color: #4b5563; }
-
-.api-link {
-  color: #86efac;
-  text-decoration: none;
-  border-bottom: 1px solid rgba(134, 239, 172, 0.3);
-  transition: color 0.15s ease, border-color 0.15s ease;
-}
-
-.api-link:hover {
-  color: #22d3ee;
-  border-bottom-color: rgba(34, 211, 238, 0.4);
-}
-
-.api-status-val {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.api-status-dot {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #22c55e;
-  animation: pulseDot 2.2s ease-in-out infinite;
-  flex-shrink: 0;
-  vertical-align: middle;
-}
-
-
-/* ==========================================================================
    COMPANY LOGOS STRIP
    ========================================================================== */
 
@@ -1370,48 +1153,34 @@ html.dark .passport-card::after {
   padding: 0 1rem;
 }
 
-/* Marquee container — overflow hidden + edge fade */
-.logos-strip {
-  overflow: hidden;
-  padding: 0.5rem 0;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
-}
-
-/* The scrolling track — duplicated logos for seamless loop */
+/* Two columns on phones, one centered row from 768px */
 .logos-track {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   align-items: center;
-  gap: 4rem;
-  width: max-content;
-  animation: logos-marquee 28s linear infinite;
+  gap: 1.75rem 1rem;
+  padding: 0.5rem 1rem;
 }
 
-@media (hover: hover) {
-  .logos-track:hover { animation-play-state: paused; }
-}
-
-@keyframes logos-marquee {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .logos-track { animation: none; }
+@media (min-width: 768px) {
+  .logos-track {
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+  }
 }
 
 .logo-item {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  padding: 0 1.5rem;
+  padding: 0 0.5rem;
 }
 
 .logo-img {
   height: 36px;
   width: auto;
-  max-width: 180px;
+  max-width: 100%;
   display: block;
   opacity: 0.82;
   transition: opacity 0.2s ease;
@@ -1887,8 +1656,6 @@ html.dark #resume-contact {
   .marker-pulse,
   .home-marker .marker-glow,
   #map-container .map-skeleton,
-  .terminal-caret,
-  .api-status-dot,
   .hero-word,
   .hero-fade-in {
     animation-duration: 0.01ms !important;
@@ -1907,18 +1674,13 @@ html.dark #resume-contact {
   .social-link,
   .chip-interactive,
   .gitlog-commit,
-  .gitlog-detail,
-  .api-line {
+  .gitlog-detail {
     transition: none;
   }
 
   .gitlog-commit {
     opacity: 1;
     transform: none;
-  }
-
-  .api-line {
-    opacity: 1;
   }
 
   .bento-card:hover,
@@ -2010,22 +1772,6 @@ section[id] { scroll-margin-top: 96px; }
   box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.6);
 }
 
-/* Four logos fit on a wide screen: show them once, standing still */
-@media (min-width: 768px) {
-  .logos-strip {
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-  .logos-track {
-    animation: none;
-    width: auto;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 2.5rem;
-  }
-  .logos-track .logo-item[aria-hidden="true"] { display: none; }
-}
-
 /* Reduced motion: no entrance animations, content is visible at once */
 @media (prefers-reduced-motion: reduce) {
   .js .section-reveal,
@@ -2033,12 +1779,6 @@ section[id] { scroll-margin-top: 96px; }
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
-  }
-  .logos-track .logo-item[aria-hidden="true"] { display: none; }
-  .logos-track {
-    width: auto;
-    flex-wrap: wrap;
-    justify-content: center;
   }
 }
 
@@ -2064,12 +1804,6 @@ html.dark .text-teal-700 { color: #2dd4bf; }
 html.dark .text-amber-700 { color: #fcd34d; }
 html.dark .text-\[\#0a66c2\] { color: #70b5f9; }
 
-/* Mobile terminal: wrap long lines instead of cutting them off */
-@media (max-width: 640px) {
-  .terminal-output-line { white-space: pre-wrap; padding-left: 1.25em; text-indent: -1.25em; }
-  .terminal-body { min-height: 18.5rem; }
-}
-
 /* "View as" demo on the OurTrip case study: reuses the pillar tab look */
 .viewas-btn[aria-pressed="false"] { background: transparent; color: #6b7280; border-color: #e5e7eb; }
 .viewas-btn[aria-pressed="true"] { background: #111827; color: #f9fafb; border-color: #111827; }
@@ -2077,3 +1811,10 @@ html.dark .viewas-btn[aria-pressed="false"] { color: #9ca3af; border-color: rgba
 html.dark .viewas-btn[aria-pressed="true"] { background: #f9fafb; color: #111827; border-color: #f9fafb; }
 .viewas-value.viewas-none { color: #b45309; }
 html.dark .viewas-none.viewas-none { color: #fcd34d !important; }
+
+/* Destinations: a swipeable strip below 1024px, a sidebar list above */
+@media (max-width: 1023px) {
+  .passport-card::after { display: none; }
+  .location-item { flex: 0 0 auto; }
+  .location-cities { display: none; }
+}

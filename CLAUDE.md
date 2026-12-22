@@ -7,8 +7,8 @@ Static portfolio site. No build tools, no bundler. Tailwind CSS v3.4.17 as a pre
 | File | Lines | What's inside | Key landmarks |
 |------|-------|---------------|---------------|
 | `index.html` | ~977 | Single page, all content | Sections: `#home`, `#track-record`, `#pillars`, `#experience`, `#references`, `#projects`, `#travel`, `#mission`, `#contact`. Nav: floating dock `#mobile-toggle` / `#mobile-menu` |
-| `style.css` | ~1930 | Custom CSS — bento cards, D3 map, animations, dark mode | `.bento-card`, `.gitlog-card`, `.terminal-card`, `.api-card`, D3 map styles, `.fade-in`, `.section-reveal`, dark-mode selectors `html.dark ...` |
-| `script.js` | ~737 | D3 travel map, scroll animations, terminal, git-log, API card, theme toggle, pillar tabs | `cities` array (lines 6–32), `insightGroups` (34–47), `initD3Map()`, `initTerminal()`, `initGitLog()`, `initApiCard()`, `initThemeToggle()`, `initPillarTabs()` |
+| `style.css` | ~1930 | Custom CSS — bento cards, D3 map, animations, dark mode | `.bento-card`, `.gitlog-card`, D3 map styles, `.fade-in`, `.section-reveal`, dark-mode selectors `html.dark ...` |
+| `script.js` | ~737 | D3 travel map, scroll animations, git-log, theme toggle, pillar tabs | `cities` array (lines 6–32), `insightGroups` (34–47), `initD3Map()`, `initGitLog()`, `initThemeToggle()`, `initPillarTabs()` |
 | `tailwind.css` | 1 | Generated Tailwind utilities (minified). Never edit by hand | Loaded after `style.css`, same order as the old CDN build |
 | `tailwind.config.js` | ~25 | Theme and content paths, used only to regenerate `tailwind.css` | - |
 | `analytics.js` | ~248 | Visitor tracking via Supabase REST API (no SDK) | `init()` inserts visit row; `updateEngagement()` patches on leave; geo via `ipwho.is` → `ipapi.co`; salted SHA-256 ip_hash; Supabase table: `visits` |
@@ -65,11 +65,11 @@ HTML5 + Tailwind CSS 3.4.17 (prebuilt `tailwind.css`) + vanilla JS. External CDN
 
 ## Section Order (index.html)
 
-`#home` → `#track-record` (logo marquee) → `#pillars` (tabbed 01/02/03) → `#experience` (git-log timeline) → `#references` (testimonials) → `#projects` (featured + grid) → `#travel` (D3 map) → adventure photo break → `#mission` (Running with Rami) → `#contact` → footer
+`#home` → `#track-record` (logos) → `#pillars` (tabbed 01/02/03) → `#experience` (git-log timeline) → `#references` (testimonials) → `#projects` (featured + grid) → `#travel` (D3 map) → adventure photo break → `#mission` (Running with Rami) → `#contact` → footer
 
 ## Code Patterns
 
-- **CSS**: Tailwind utilities for layout, spacing, color. `style.css` only for: `.bento-card` chrome, scroll animations, D3 map elements, terminal/gitlog/api-card chrome, dark-mode overrides, reduced-motion, section reveals.
+- **CSS**: Tailwind utilities for layout, spacing, color. `style.css` only for: `.bento-card` chrome, scroll animations, D3 map elements, gitlog chrome, dark-mode overrides, reduced-motion, section reveals.
 - **JS**: Vanilla DOM APIs only. No modules, no imports, no npm.
 - **Dark mode**: `html.dark` class. CSS selectors pattern: `html.dark .some-class { ... }`. Tailwind `dark:` prefix also works because `darkMode: 'class'` is set in `tailwind.config.js`.
 - **D3 map**: Natural Earth projection. d3 and topojson are not in `<script>` tags: `loadScript()` in `script.js` fetches them when `#travel` is within 600px of the viewport, then calls `initD3Map()`. Coords as `[lng, lat]`. Dark bg (`#0a0e1a`). `cities` array in `script.js:6` — **never modify without explicit request**.

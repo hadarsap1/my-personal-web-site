@@ -697,74 +697,6 @@ const copyEmailBtn = document.getElementById('copy-email-btn');
 if (copyEmailBtn) copyEmailBtn.addEventListener('click', () => copyEmail(copyEmailBtn));
 
 // ===================================================================
-// TERMINAL ANIMATION
-// ===================================================================
-function initTerminal() {
-  const cmdEl = document.getElementById('terminal-cmd');
-  const caretEl = document.getElementById('terminal-caret');
-  const outputEl = document.getElementById('terminal-output');
-  if (!cmdEl || !caretEl || !outputEl) return;
-
-  const COMMAND = './launch-product.sh';
-  const OUTPUT_LINES = [
-    { text: 'Initializing leadership profile...', cls: 'dim' },
-    { text: 'Loading career context...', cls: 'dim' },
-    { text: '[OK] Product strategy aligned with business KPIs', cls: 'ok' },
-    { text: '[OK] Cross-functional teams led across 4 continents', cls: 'ok' },
-    { text: '[OK] 0-to-1 products shipped, 3 times', cls: 'ok' },
-    { text: '[OK] Enterprise scale + startup speed unlocked', cls: 'ok' },
-    { text: '[OK] BI pipelines cut reporting time by 90%', cls: 'ok' },
-    { text: 'Ready to build from within.', cls: 'accent' },
-  ];
-  let hasRun = false;
-
-  function runTerminal() {
-    if (hasRun) return;
-    hasRun = true;
-    if (prefersReducedMotion) {
-      cmdEl.textContent = COMMAND;
-      OUTPUT_LINES.forEach((line) => {
-        const div = document.createElement('div');
-        div.className = 'terminal-output-line terminal-line-' + line.cls;
-        div.textContent = line.text;
-        outputEl.appendChild(div);
-      });
-      return;
-    }
-    caretEl.classList.add('no-blink');
-    let i = 0;
-    const typeInterval = setInterval(() => {
-      cmdEl.textContent += COMMAND[i];
-      i++;
-      if (i >= COMMAND.length) {
-        clearInterval(typeInterval);
-        OUTPUT_LINES.forEach((line, idx) => {
-          setTimeout(() => {
-            const div = document.createElement('div');
-            div.className = 'terminal-output-line terminal-line-' + line.cls;
-            div.textContent = line.text;
-            div.style.opacity = '0';
-            outputEl.appendChild(div);
-            requestAnimationFrame(() => {
-              div.style.transition = 'opacity 0.2s ease';
-              div.style.opacity = '1';
-            });
-            if (idx === OUTPUT_LINES.length - 1) {
-              caretEl.classList.remove('no-blink');
-            }
-          }, 350 + idx * 260);
-        });
-      }
-    }, 42);
-  }
-
-  setTimeout(runTerminal, prefersReducedMotion ? 0 : 500);
-  const terminalCard = document.getElementById('hero-terminal');
-  if (terminalCard) terminalCard.addEventListener('click', runTerminal);
-}
-initTerminal();
-
-// ===================================================================
 // COUNT-UP ANIMATION
 // ===================================================================
 
@@ -849,29 +781,6 @@ function initGitLog() {
   if (card) glObserver.observe(card);
 }
 initGitLog();
-
-// ===================================================================
-// API RESPONSE CARD
-// ===================================================================
-function initApiCard() {
-  const lines = document.querySelectorAll('#api-card .api-line');
-  if (!lines.length) return;
-
-  const apiObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      lines.forEach((line, i) => {
-        if (prefersReducedMotion) line.classList.add('al-visible');
-        else setTimeout(() => line.classList.add('al-visible'), 80 + i * 90);
-      });
-      apiObserver.disconnect();
-    });
-  }, { threshold: 0.3 });
-
-  const card = document.getElementById('api-card');
-  if (card) apiObserver.observe(card);
-}
-initApiCard();
 
 // ===================================================================
 // THEME TOGGLE (dark / light)
