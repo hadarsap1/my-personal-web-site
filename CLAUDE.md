@@ -20,6 +20,7 @@ Static portfolio site. No build tools, no bundler. Tailwind CSS v3.4.17 as a pre
 | `projects/clearday/index.html` | — | Clearday case study | — |
 | `projects/property-landing-builder/index.html` | — | Property Landing Builder case study | — |
 | `projects/wine-tracker/index.html` | — | Wine Tracker case study | — |
+| `projects/shots/` | — | App screenshots for project cards and case studies (WebP + JPG, 1200x675) | Demo data only. Never use real accounts, names, or balances |
 | `privacy-policy.html` | — | Privacy policy (linked from contact) | — |
 | `logos/` | — | SVG/PNG company logos for marquee strip | arpalus, kimberly-clark, nestle, storenext (color + mono variants) |
 | `.github/workflows/deploy.yml` | — | GitHub Pages deploy on push to `master` | — |
